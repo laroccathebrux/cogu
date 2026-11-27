@@ -80,6 +80,9 @@ Com essa junta montada, ligue o servo e mova pelo console por todo o curso.
 
 ## Fase 2: pernas (uma de cada vez)
 
+Guia visual, etapa por etapa (fases 1–3): [Cogu_montagem.pdf](Cogu_montagem.pdf), gerado do CAD por
+`cad/assembly_guide.py`.
+
 Ordem: **pé → tornozelo → canela → joelho → coxa → pitch → roll → yaw**. Cada servo entra **no centro (2048)**, com a
 junta na posição zero do modelo (perna reta, pé paralelo ao chão).
 - Cabos: um trecho de cabo por junta, saindo pelo bolso para fora da perna e subindo pela face de fora

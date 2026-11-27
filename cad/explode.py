@@ -173,11 +173,11 @@ def collect() -> list[dict]:
                 jname = {"roll": "do roll", "pitch": "do pitch", "knee": "do joelho", "ankle": "do tornozelo"}[joint]
                 items.append(dict(id=f"{name}_{side}_{joint}", label=f"back hub {jname}{sfx}", solid=solid,
                                   offset=_add(parent_off, _scale(a, HUB_OUT)), color=C_HUB,
-                                  group=f"perna {SIDE_F[side]}", opacity=1.0))
+                                  group=f"perna {SIDE_F[side]}", opacity=1.0, axis=a, body=body.name))
                 items.append(dict(id=f"bearing_{side}_{joint}", label=f"rolamento 688ZZ {jname}{sfx}",
                                   solid=_place(_bearing(extra), inst, o),
                                   offset=_add(parent_off, _scale(a, HUB_OUT + BEARING_OUT)), color=C_BEARING,
-                                  group=f"perna {SIDE_F[side]}", opacity=1.0))
+                                  group=f"perna {SIDE_F[side]}", opacity=1.0, axis=a, body=body.name))
                 continue
             if name in TOP:
                 off_i, group = TOP[name], "corpo"
@@ -206,7 +206,8 @@ def collect() -> list[dict]:
                 off = _add(offset_of[ref.body], _scale(axis_of[(side, joint)], -SERVO_OUT))
             items.append(dict(id=ref.name, label=lab, solid=ref.solid.moved(Location(origin_of[ref.body])), offset=off,
                               color=C_SERVO,
-                              group=f"perna {SIDE_F[side]}", opacity=1.0))
+                              group=f"perna {SIDE_F[side]}", opacity=1.0, body=ref.body,
+                              axis=(0.0, 0.0, 1.0) if joint == "yaw" else axis_of[(side, joint)]))
         else:
             color = {"phone": C_PHONE, "phone_camera": C_PHONE, "battery_2s": C_BATTERY, "imu_board": C_IMU,
                      "servo_driver": C_BOARD}[base]
