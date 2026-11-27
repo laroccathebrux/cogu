@@ -1,0 +1,337 @@
+<title>Cogu explodido</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a workbench — the 3D model fills the stage, a parts tray sits beside it (below it on a phone). */
+:root {
+  --bg: #e9ecf1;          /* bench */
+  --stage: #dde2e9;       /* behind the model */
+  --panel: #f7f8fa;
+  --fg: #1d232b;
+  --muted: #5b6673;
+  --line: #cdd3db;
+  --accent: #e0664a;      /* the foot's orange */
+  --hub: #d99a12;
+  --sel: rgba(224, 102, 74, 0.14);
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181d; --stage: #343a44; --panel: #1a1e24; --fg: #e6e9ee; --muted: #9aa4b1; --line: #2c323b;
+    --accent: #f07a5e; --hub: #f0b43a; --sel: rgba(240, 122, 94, 0.18); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181d; --stage: #343a44; --panel: #1a1e24; --fg: #e6e9ee; --muted: #9aa4b1; --line: #2c323b;
+  --accent: #f07a5e; --hub: #f0b43a; --sel: rgba(240, 122, 94, 0.18); color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; overflow: hidden;
+}
+#stage { position: relative; background: var(--stage); min-width: 0; min-height: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#tip {
+  position: absolute; pointer-events: none; padding: 4px 8px; border-radius: 4px; font-size: 12.5px;
+  background: var(--fg); color: var(--bg); white-space: nowrap; transform: translate(12px, -130%);
+}
+#loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.hud {
+  position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); right: 14px; bottom: 14px;
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 12px; backdrop-filter: blur(6px);
+}
+.hud label { font-weight: 500; }
+#t { flex: 1 1 160px; accent-color: var(--accent); min-width: 120px; }
+#tval { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); width: 3.5em; }
+button {
+  font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 10px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+aside {
+  background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; min-width: 0;
+  padding-block: 18px 24px; padding-left: 18px; padding-right: max(18px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px;
+}
+h1 { font-size: 20px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 4px 0 0; line-height: 1.45; }
+#card {
+  border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+}
+#card .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+#card .name { font-size: 16px; font-weight: 600; }
+#card .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.toggles { display: flex; flex-direction: column; gap: 6px; }
+.toggles label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.toggles input { accent-color: var(--accent); }
+.group h2 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px;
+  font-weight: 600; display: flex; justify-content: space-between;
+}
+.group h2 span { font-family: var(--font-mono); letter-spacing: 0; }
+.group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.group li button {
+  width: 100%; text-align: left; border: 0; background: transparent; padding: 5px 8px; border-radius: 5px;
+  display: flex; gap: 8px; align-items: center;
+}
+.group li button:hover { background: var(--sel); }
+.group li button[aria-pressed="true"] { background: var(--sel); font-weight: 600; }
+.sw { width: 10px; height: 10px; border-radius: 2px; flex: none; border: 1px solid var(--line); }
+.foot { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.foot code { font-family: var(--font-mono); font-size: 11.5px; }
+@media (max-width: 760px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 62% minmax(0, 1fr); }
+  aside { border-left: 0; border-top: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px));
+          padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .hud { right: max(14px, env(safe-area-inset-right, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div id="stage">
+  <div id="loading">Carregando o modelo…</div>
+  <div id="tip" hidden></div>
+  <div class="hud">
+    <label for="t">Separar</label>
+    <input id="t" type="range" min="0" max="1" step="0.01" value="1">
+    <span id="tval">100 %</span>
+    <button id="btn-toggle" type="button">Montar</button>
+    <button id="btn-fit" type="button">Centralizar</button>
+  </div>
+</div>
+
+<aside>
+  <div>
+    <h1>Cogu, peça por peça</h1>
+    <p class="sub">Arraste para girar, role ou pince para aproximar. Toque numa peça, ou no nome dela na lista, para ver o que é.</p>
+  </div>
+  <div id="card">
+    <div class="k">Peça selecionada</div>
+    <div class="name" id="sel-name">nenhuma</div>
+    <div class="sub" id="sel-group"></div>
+    <div class="row">
+      <button id="btn-iso" type="button" disabled>Destacar só ela</button>
+      <button id="btn-clear" type="button" disabled>Limpar</button>
+    </div>
+  </div>
+  <div class="toggles">
+    <label><input id="chk-bubble" type="checkbox" checked> Mostrar a bolha e as capas de TPU</label>
+    <label><input id="chk-phone" type="checkbox" checked> Mostrar o iPhone</label>
+  </div>
+  <div id="lists"></div>
+  <p class="foot">Gerado do CAD (<code>cad/explode.py</code>), pernas retas (q = 0). Servos com o ID que cada um
+    recebe. Oito rolamentos 688ZZ: roll, pitch, joelho e tornozelo de cada perna; o yaw gira só no horn.</p>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(async function () {
+  const stage = document.getElementById("stage");
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  stage.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f98, 0.85));
+  const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(1.5, 2.5, 2); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.35); rim.position.set(-2, 1, -1.5); scene.add(rim);
+
+  function setBg() { scene.background = new THREE.Color(css("--stage")); }
+  setBg();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", setBg);
+  new MutationObserver(setBg).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  let gltf, meta;
+  try {
+    [gltf, meta] = await Promise.all([
+      fetch("cogu.glb.txt").then((r) => r.text()).then((b64) => {
+        const bin = atob(b64.trim()), buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        return new THREE.GLTFLoader().parseAsync(buf.buffer, "");
+      }),
+      fetch("explode.json").then((r) => r.json()),
+    ]);
+  } catch (e) {
+    document.getElementById("loading").textContent = "Não consegui carregar o modelo (" + e.message + "). Recarregue a página.";
+    return;
+  }
+  document.getElementById("loading").hidden = true;
+  scene.add(gltf.scene);
+
+  // pieces: glTF is Y-up (Blender x, y, z -> x, z, -y), offsets are mm in the pelvis frame
+  const pieces = [];
+  const byMesh = new Map();
+  for (const m of meta) {
+    const obj = gltf.scene.getObjectByName(m.id);
+    if (!obj) continue;
+    const base = obj.position.clone();
+    const off = new THREE.Vector3(m.offset[0], m.offset[2], -m.offset[1]).multiplyScalar(0.001);
+    const mats = [];
+    obj.traverse((o) => {
+      if (o.isMesh) {
+        o.material = o.material.clone();
+        if (m.opacity < 1) { o.material.transparent = true; o.material.opacity = m.opacity; o.material.depthWrite = false; }
+        o.material.userData.opacity = o.material.opacity;
+        mats.push(o.material);
+        byMesh.set(o, null);
+      }
+    });
+    const p = { m, obj, base, off, mats };
+    obj.traverse((o) => { if (o.isMesh) byMesh.set(o, p); });
+    pieces.push(p);
+  }
+
+  const slider = document.getElementById("t"), tval = document.getElementById("tval");
+  let t = 1;
+  function apply() {
+    for (const p of pieces) p.obj.position.copy(p.base).addScaledVector(p.off, t);
+    slider.value = t; tval.textContent = Math.round(t * 100) + " %";
+    document.getElementById("btn-toggle").textContent = t > 0.5 ? "Montar" : "Explodir";
+  }
+
+  function bounds() {
+    const box = new THREE.Box3();
+    for (const p of pieces) if (p.obj.visible) box.expandByObject(p.obj);
+    return box;
+  }
+  function fit() {
+    const box = bounds(), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    const tv = Math.tan((camera.fov * Math.PI) / 360), th = tv * camera.aspect;
+    const d = Math.max(s.y / 2 / tv, Math.max(s.x, s.z) / 2 / th) * 1.12 + Math.max(s.x, s.z) / 2;
+    const dir = new THREE.Vector3(1, 0.45, 0.75).normalize();
+    camera.position.copy(c).addScaledVector(dir, d);
+    controls.target.copy(c);
+    camera.near = d / 100; camera.far = d * 10; camera.updateProjectionMatrix();
+  }
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize(); apply(); fit();
+
+  // explode animation
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let anim = null;
+  function goTo(target) {
+    if (reduce) { t = target; apply(); return; }
+    anim = { from: t, to: target, start: performance.now(), dur: 1100 };
+  }
+  slider.addEventListener("input", () => { anim = null; t = +slider.value; apply(); });
+  document.getElementById("btn-toggle").addEventListener("click", () => goTo(t > 0.5 ? 0 : 1));
+  document.getElementById("btn-fit").addEventListener("click", fit);
+
+  // selection + isolation
+  let selected = null, isolate = false;
+  const selName = document.getElementById("sel-name"), selGroup = document.getElementById("sel-group");
+  const btnIso = document.getElementById("btn-iso"), btnClear = document.getElementById("btn-clear");
+  const accent = () => new THREE.Color(css("--accent"));
+  function paint() {
+    for (const p of pieces) {
+      for (const mat of p.mats) {
+        const on = p === selected;
+        mat.emissive = on ? accent() : new THREE.Color(0x000000);
+        mat.emissiveIntensity = on ? 0.45 : 0;
+        const dim = isolate && selected && !on;
+        mat.transparent = dim || mat.userData.opacity < 1;
+        mat.opacity = dim ? 0.08 : mat.userData.opacity;
+        mat.depthWrite = !mat.transparent;
+      }
+    }
+    selName.textContent = selected ? selected.m.label : "nenhuma";
+    selGroup.textContent = selected ? groupTitle[selected.m.group] || selected.m.group : "";
+    btnIso.disabled = btnClear.disabled = !selected;
+    btnIso.textContent = isolate ? "Mostrar todas" : "Destacar só ela";
+    document.querySelectorAll(".group li button").forEach((b) => b.setAttribute("aria-pressed", String(selected && b.dataset.id === selected.m.id)));
+  }
+  function select(p) { selected = p; if (!p) isolate = false; paint(); }
+  btnIso.addEventListener("click", () => { isolate = !isolate; paint(); });
+  btnClear.addEventListener("click", () => select(null));
+
+  // parts list
+  const groupTitle = { "corpo": "Corpo", "eletrônica": "Eletrônica", "perna esquerda": "Perna esquerda", "perna direita": "Perna direita", "bolha": "Bolha de proteção" };
+  const order = ["corpo", "eletrônica", "perna esquerda", "perna direita", "bolha"];
+  const lists = document.getElementById("lists");
+  lists.style.display = "flex"; lists.style.flexDirection = "column"; lists.style.gap = "14px";
+  const hex = (c) => "#" + c.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+  for (const g of order) {
+    const items = pieces.filter((p) => p.m.group === g && p.m.id !== "phone_camera");
+    if (!items.length) continue;
+    const sec = document.createElement("section"); sec.className = "group";
+    sec.innerHTML = `<h2>${groupTitle[g]} <span>${items.length}</span></h2><ul></ul>`;
+    const ul = sec.querySelector("ul");
+    for (const p of items) {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.dataset.id = p.m.id;
+      b.innerHTML = `<span class="sw" style="background:${hex(p.m.color)}"></span><span></span>`;
+      b.lastChild.textContent = p.m.label;
+      b.addEventListener("click", () => select(selected === p ? null : p));
+      li.appendChild(b); ul.appendChild(li);
+    }
+    lists.appendChild(sec);
+  }
+  paint();
+
+  // visibility toggles
+  function vis(filter, on) { for (const p of pieces) if (filter(p)) p.obj.visible = on; if (selected && !selected.obj.visible) select(null); }
+  document.getElementById("chk-bubble").addEventListener("change", (e) => vis((p) => p.m.group === "bolha", e.target.checked));
+  document.getElementById("chk-phone").addEventListener("change", (e) => vis((p) => p.m.id.startsWith("phone") && p.m.group !== "bolha", e.target.checked));
+
+  // picking
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), tip = document.getElementById("tip");
+  function pick(ev) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const hits = ray.intersectObjects(pieces.filter((p) => p.obj.visible).map((p) => p.obj), true);
+    for (const h of hits) {
+      const p = byMesh.get(h.object);
+      if (!p) continue;
+      if (isolate && selected && p !== selected) continue;
+      if (p.m.group === "bolha" && hits.length > 1 && hits.some((x) => byMesh.get(x.object)?.m.group !== "bolha")) continue;
+      return p;
+    }
+    return null;
+  }
+  renderer.domElement.addEventListener("pointermove", (ev) => {
+    if (ev.pointerType !== "mouse" || ev.buttons) { tip.hidden = true; return; }
+    const p = pick(ev);
+    const r = stage.getBoundingClientRect();
+    tip.hidden = !p;
+    if (p) { tip.textContent = p.m.label; tip.style.left = ev.clientX - r.left + "px"; tip.style.top = ev.clientY - r.top + "px"; }
+    renderer.domElement.style.cursor = p ? "pointer" : "grab";
+  });
+  renderer.domElement.addEventListener("pointerleave", () => { tip.hidden = true; });
+  let down = null;
+  renderer.domElement.addEventListener("pointerdown", (ev) => { down = [ev.clientX, ev.clientY]; });
+  renderer.domElement.addEventListener("pointerup", (ev) => {
+    if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 5) return;
+    const p = pick(ev);
+    select(p && p !== selected ? p : (p ? null : selected));
+    if (p) document.querySelector(`.group li button[data-id="${p.m.id}"]`)?.scrollIntoView({ block: "nearest" });
+  });
+
+  (function loop(now) {
+    if (anim) {
+      const k = Math.min(1, (now - anim.start) / anim.dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      t = anim.from + (anim.to - anim.from) * e; apply();
+      if (k >= 1) anim = null;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  })(performance.now());
+})();
+</script>
