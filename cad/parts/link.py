@@ -135,7 +135,11 @@ def build_link(name: str, length: float) -> CoguPart:
                      align=(Align.CENTER, Align.MIN, Align.MIN)).moved(Location((0, K.BEARING_PLATE_Y0, CHEEK_Z0)))
 
     paddle_z_from = CHEEK_Z0 + 8.0
-    horn_pad = paddle(K.HORN_PLATE_Y0, K.HORN_PLATE_Y1, paddle_z_from, length)
+    # The servo slides into its pocket from the horn side (+Y), so nothing may sit in front of the pocket mouth: the
+    # horn paddle starts at the top cap, above the servo. (Until 2026-11-27 it started at paddle_z_from like the
+    # bearing paddle and closed the top 13 mm of the mouth: the servo could not go in. The tab was not joined to the
+    # side strips, so it carried nothing.)
+    horn_pad = paddle(K.HORN_PLATE_Y0, K.HORN_PLATE_Y1, pocket_top, length)
     bear_pad = paddle(K.BEARING_PLATE_Y0, K.BEARING_PLATE_Y1, paddle_z_from, length)
 
     solid = housing + strips + top_cap + back_cheek + horn_pad + bear_pad

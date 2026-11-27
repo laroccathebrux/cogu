@@ -172,6 +172,8 @@ Total das mesas 1–4: cerca de **{total:.0f} g**. A bolha (mesa 5) pode esperar
 - O tambor e o berço têm uma janela sobre os conectores de cada yaw, e o tambor uma placa para a IMU (fita dupla
   face de espuma).
 - O quadril vai a −130° (sentar quase no chão).
+- Coxa e canela (27/11): a placa do horn de cima descia na frente da boca do alojamento e fechava os 13 mm de cima;
+  o servo não entrava. Agora ela começa acima do servo. Peças já impressas: corte essa faixa (3 × 25 × 13 mm).
 - O tambor perdeu a gaiola da bateria (16/11): ela fica solta na baia da frente, presa por 2 tiras de velcro que
   passam por 2 passadores embaixo do tampo. Os fios sobem por uma fenda de 6,5 × 12,5 mm na ponta da bateria (uma em cada ponta),
   em vez de voltar pelo meio.
