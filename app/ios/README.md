@@ -61,6 +61,12 @@ push, iCloud ou TestFlight); o Bluetooth só pede o texto de permissão, que já
 **O Bluetooth não funciona no Simulador** (ele mostra "Este aparelho não tem Bluetooth LE"). Para falar com a placa
 é preciso rodar no iPhone de verdade.
 
+**Modo demonstração (só no Simulador e em Debug):** com o argumento `-demo`, o app finge uma medula: conecta na
+hora, responde aos botões (senta, deita, levanta com a animação do estado) e ao joystick, e mostra a telemetria
+mexendo. Serve para ver e ajustar a tela sem a placa. No Xcode: *Product › Scheme › Edit Scheme… › Run › Arguments*,
+marque `-demo` (já está lá, desmarcado). Pelo terminal: `xcrun simctl launch booted io.github.laroccathebrux.cogu -demo`.
+Na versão Release o modo não existe.
+
 ## Testando com a placa
 
 Com a medula gravada (`firmware/medula/esp32`) e a placa ligada no USB:

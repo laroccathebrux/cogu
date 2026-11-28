@@ -18,7 +18,7 @@ struct TelemetryPanel: View {
                 Spacer()
                 if telemetry != nil, !fresh {
                     Label("sem telemetria", systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(Theme.orange)
                 }
             }
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
@@ -34,15 +34,15 @@ struct TelemetryPanel: View {
             .font(.callout.monospacedDigit())
             if let flags = telemetry?.flags, !flags.isEmpty {
                 HStack(spacing: 6) {
-                    if flags.contains(.watchdog) { badge("watchdog", .orange) }
-                    if flags.contains(.lowBattery) { badge("bateria baixa", .orange) }
-                    if flags.contains(.cutoff) { badge("corte da bateria", .red) }
-                    if flags.contains(.servoFault) { badge("falha de servo", .red) }
+                    if flags.contains(.watchdog) { badge("watchdog", Theme.orange) }
+                    if flags.contains(.lowBattery) { badge("bateria baixa", Theme.orange) }
+                    if flags.contains(.cutoff) { badge("corte da bateria", Theme.ink) }
+                    if flags.contains(.servoFault) { badge("falha de servo", Theme.ink) }
                 }
             }
         }
         .padding()
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 
     private var linkText: String {
@@ -55,8 +55,8 @@ struct TelemetryPanel: View {
 
     private var batteryColor: Color {
         guard let t = telemetry else { return .primary }
-        if t.flags.contains(.cutoff) { return .red }
-        if t.flags.contains(.lowBattery) { return .orange }
+        if t.flags.contains(.cutoff) { return Theme.orange }
+        if t.flags.contains(.lowBattery) { return Theme.orange }
         return .primary
     }
 

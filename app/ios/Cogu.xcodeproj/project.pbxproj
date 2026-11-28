@@ -253,6 +253,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				INFOPLIST_KEY_CFBundleDisplayName = Cogu;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "O Cogu usa o Bluetooth para conversar com a placa do robô (a medula): mandar os comandos e receber a telemetria.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -279,6 +280,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				INFOPLIST_KEY_CFBundleDisplayName = Cogu;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "O Cogu usa o Bluetooth para conversar com a placa do robô (a medula): mandar os comandos e receber a telemetria.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

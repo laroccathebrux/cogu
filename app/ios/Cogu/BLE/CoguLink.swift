@@ -53,6 +53,10 @@ final class CoguLink: NSObject {
     @ObservationIgnored private var reconnectSince: Double?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var tick = 0
+#if DEBUG
+    /// Demo mode (launch argument `-demo`): a pretend medula instead of Bluetooth, for the simulator.
+    @ObservationIgnored private var demo: DemoMedula?
+#endif
 
     /// Wait this long for the first telemetry (to sync the posture id) before sending commands anyway.
     private static let syncTimeout = 1.0
@@ -63,6 +67,10 @@ final class CoguLink: NSObject {
 
     /// Commands go out once connected and synced (or after `syncTimeout` without telemetry).
     var isSending: Bool {
+#if DEBUG
+        // the demo has no characteristic, but waits for the sync like the real link (no surprise stand-up)
+        if demo != nil, phase == .connected, let readyAt { return control.synced || now - readyAt >= Self.syncTimeout }
+#endif
         guard phase == .connected, commandChr != nil, let readyAt else { return false }
         return control.synced || now - readyAt >= Self.syncTimeout
     }
@@ -71,7 +79,18 @@ final class CoguLink: NSObject {
         super.init()
         // The unit tests run inside this app: no Bluetooth there (and no permission prompt).
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+#if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-demo") {
+            demo = DemoMedula()
+            peripheralName = "Cogu (demonstração)"
+            phase = .connected
+            readyAt = now
+        } else {
+            central = CBCentralManager(delegate: self, queue: .main)
+        }
+#else
         central = CBCentralManager(delegate: self, queue: .main)
+#endif
         let timer = Timer(timeInterval: 1 / CoguProtocol.rate, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.onTick() }
         }
@@ -110,6 +129,18 @@ final class CoguLink: NSObject {
     private func onTick() {
         now = ProcessInfo.processInfo.systemUptime
         tick += 1
+#if DEBUG
+        if demo != nil {
+            if let tel = demo?.step(dt: 1 / CoguProtocol.rate) {
+                telemetry = tel
+                stats.didReceive(tel, at: now)
+                if !control.synced { control.sync(with: tel) }
+            }
+            if isSending { send(control.next(), urgent: false) }
+            rssi = -56 - (tick / 7) % 5
+            return
+        }
+#endif
         if isSending { send(control.next(), urgent: false) }
         if phase == .connected, tick % 10 == 0 { peripheral?.readRSSI() }
         if phase == .reconnecting, let since = reconnectSince, now - since > Self.reconnectTimeout {
@@ -127,6 +158,13 @@ final class CoguLink: NSObject {
     }
 
     private func send(_ command: Command, urgent: Bool) {
+#if DEBUG
+        if demo != nil {
+            demo?.receive(command)
+            stats.didSend(seq: command.seq, at: ProcessInfo.processInfo.systemUptime)
+            return
+        }
+#endif
         guard let peripheral, let chr = commandChr else { return }
         let props = chr.properties
         let type: CBCharacteristicWriteType
