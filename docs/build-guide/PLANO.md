@@ -11,6 +11,8 @@ Legenda: 🧑 você na bancada · 🤖 código que o Claude escreve · ✅ como 
 
 ## Fase 0: eletrônica na mesa (sem pernas)
 
+Guia detalhado, com fotos das peças do chicote, os testes com o multímetro e onde soldar a IMU: [Cogu_fase0.pdf](Cogu_fase0.pdf) (fonte: `fase0/fase0.html`).
+
 **0.1 Cabo de força** 🧑
 Monte o chicote: Deans macho → porta-fusível (10 A) → chave KCD1 (só no positivo) → XT30 fêmea, e o rabicho
 XT30 macho → plugue DC 5,5 × 2,1 com o **centro positivo**. Use fio 20–22 AWG e termo-retrátil em toda solda.
@@ -22,9 +24,10 @@ os polos com a chave ligada e a bateria desligada.
 > fonte de bancada em 7,4–8,4 V.
 
 **0.2 Placa no USB-C, sem servos** 🧑🤖
-A placa vem com um firmware de demonstração (feito para servos SC). Ele vai ser trocado pela medula, que já compila
-(`firmware/medula`, `pio run -t upload`).
-✅ O console serial responde (`s`, `p`), e o iPhone enxerga um aparelho Bluetooth chamado **Cogu** (pelo app
+A placa vem com um firmware de demonstração (feito para servos SC). Ele é trocado pela medula
+(`cd firmware/medula/esp32 && pio run -t upload`; feito em 28/11, a placa já roda a medula). Os comandos do console
+estão em [firmware/medula/README.md](../../firmware/medula/README.md), "Console da bancada".
+✅ O console serial responde (`s`, `p`, `ajuda`), e o iPhone enxerga um aparelho Bluetooth chamado **Cogu** (pelo app
 gratuito nRF Connect, enquanto o nosso não existe).
 
 **0.3 IDs dos servos, um por vez** 🧑🤖
@@ -35,25 +38,28 @@ ganha o seu, **ligando um servo de cada vez** na placa:
 |---|---|---|---|---|---|
 | **Perna direita** | **yaw 11** | **roll 12** | **pitch 13** | **joelho 14** | **tornozelo 15** |
 
-Cole uma etiqueta em cada servo na hora. 🤖 Vou pôr um comando no console da medula para trocar o ID, assim não é
-preciso gravar o firmware da Waveshare só para isso. (O caminho deles também funciona: gravar o firmware ST, entrar
+Cole uma etiqueta em cada servo na hora. 🤖 O console da medula troca o ID (`busca`, depois `id 1 4`, e `busca`
+de novo), assim não é preciso gravar o firmware da Waveshare só para isso. Os servos só têm força com a bateria no
+plugue DC: o USB alimenta só o ESP32. (O caminho deles também funciona: gravar o firmware ST, entrar
 na rede `ESP32_DEV`, senha `12345678`, abrir `192.168.4.1` e usar "Set New ID".)
 ✅ O comando de busca encontra exatamente o ID que você deu, e nenhum outro.
 
 **0.4 Um servo de verdade, na bateria** 🧑
-Ligue a bateria pelo chicote e um servo só. Mova-o pelo console, leia a tensão que ele informa e **leve-o ao centro
-(posição 2048)**. Faça isso com os dez **antes de montar**: o horn é preso com o servo no centro e a junta na
-posição zero.
+Ligue a bateria pelo chicote e um servo só. Mova-o pelo console (`move 4 1500`, `move 4 2600`), leia a tensão que
+ele informa (`le 4`) e **leve-o ao centro (`move 4 2048`)**. Faça isso com os dez **antes de montar**: o horn é
+preso com o servo no centro e a junta na posição zero.
 ✅ O servo gira para os dois lados, a tensão lida bate com a do multímetro e ele fica parado em 2048.
 
 **0.5 IMU (BMI270)** 🤖🧑
-O firmware ainda usa o MPU-6050 (era um chute); a IMU comprada é a **BMI270**, que precisa de outro driver.
-🤖 Escrevo o driver. 🧑 Você liga os 4 fios no I²C da placa (os mesmos do OLED: SDA 21, SCL 22, 3,3 V, GND).
+🤖 O driver da **BMI270** está no firmware (acha sozinho a BMI270 ou um MPU-6050 em 0x68/0x69). 🧑 Você liga os 4
+fios no I²C da placa (os mesmos do OLED: SDA 21, SCL 22, 3,3 V, GND). A placa não tem conector para isso: os fios
+são soldados nos pinos do módulo ESP32 (tabela em [hardware/wiring/README.md](../../hardware/wiring/README.md)).
+O comando `imu` do console imprime o acelerômetro e o giroscópio.
 ✅ Parada na mesa, a gravidade lida dá ~9,8 m/s² no eixo de cima e o giroscópio fica perto de zero.
 
 **0.6 Chaves dos pés** 🤖🧑
-O firmware ainda não lê as chaves dos pés. 🤖 Escolho dois pinos livres da placa e acrescento a leitura (só como
-informação: a marcha treinada não usa as chaves).
+🤖 O firmware lê as chaves nos pinos **IO32 (pé esquerdo) e IO33 (pé direito)**, chave para o GND, só como
+informação (a marcha treinada não usa as chaves). 🧑 Os fios também são soldados nos pinos do módulo (8 e 9).
 ✅ Apertar a chave muda o valor no console.
 
 ---

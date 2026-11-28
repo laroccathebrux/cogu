@@ -1,0 +1,72 @@
+{
+ "deans.jpg": {
+  "title": "File:T-plug.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:T-plug.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": ".tirnado",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "lipo.jpg": {
+  "title": "File:Lithium-polymer battery (3629206176).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lithium-polymer_battery_(3629206176).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Daniel van den Ouden",
+  "license_url": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "plugue_dc.jpg": {
+  "title": "File:5.5x2.1mm-to-screwterminal adapters, male and female 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:5.5x2.1mm-to-screwterminal_adapters,_male_and_female_01.jpg",
+  "license": "CC0",
+  "artist": "Retired electrician",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "fusiveis.jpg": {
+  "title": "File:Electrical fuses, plug-in type, different sizes.jpeg",
+  "page": "https://commons.wikimedia.org/wiki/File:Electrical_fuses,_plug-in_type,_different_sizes.jpeg",
+  "license": "CC BY-SA 3.0",
+  "artist": "havarhen",
+  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "termo.jpg": {
+  "title": "File:Heat-shrink tubing.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Heat-shrink_tubing.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "oomlout",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "multimetro.jpg": {
+  "title": "File:Digital Multimeter Aka.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Digital_Multimeter_Aka.jpg",
+  "license": "CC BY-SA 2.5",
+  "artist": "André Karwath aka Aka",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.5"
+ },
+ "ferro.jpg": {
+  "title": "File:SH72 soldering iron with pen and ruler for scale.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:SH72_soldering_iron_with_pen_and_ruler_for_scale.jpg",
+  "license": "CC0",
+  "artist": "Retired electrician",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "desencapador.jpg": {
+  "title": "File:Wire stripper amtech B4285.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Wire_stripper_amtech_B4285.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "Dmitry G",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "terceira_mao.jpg": {
+  "title": "File:Soldering 2.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Soldering_2.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "Lmartin iii",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "jumpers.jpg": {
+  "title": "File:FF Jumper Wires.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:FF_Jumper_Wires.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "oomlout",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+ }
+}

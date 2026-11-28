@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Cogu, fase 0: eletrônica na mesa</title>
+<!-- Fonte do PDF docs/build-guide/Cogu_fase0.pdf. Para gerar de novo (da raiz do repositório):
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --no-pdf-header-footer \
+    --allow-file-access-from-files --print-to-pdf=docs/build-guide/Cogu_fase0.pdf docs/build-guide/fase0/fase0.html
+-->
+<style>
+@page { size: A4; margin: 13mm 14mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Avenir Next", "Avenir", "Helvetica Neue", Arial, sans-serif; color: #1b2430; font-size: 10pt;
+       line-height: 1.45; margin: 0; }
+h1 { font-size: 30pt; letter-spacing: -.02em; margin: 0 0 2mm; }
+h2 { font-size: 17pt; margin: 0 0 3mm; padding-top: 1mm; break-before: page; }
+h2 .n { display: inline-block; background: #1b2430; color: #fff; border-radius: 2mm; padding: 0 2.5mm; margin-right: 2mm; }
+h3 { font-size: 12pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2mm; }
+ul, ol { margin: 0 0 2mm; padding-left: 5.5mm; }
+li { margin-bottom: .8mm; }
+.lead { font-size: 11.5pt; color: #3c5878; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; }
+.legend { display: flex; gap: 6mm; font-size: 9.5pt; color: #3c5878; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+.card { border: .3mm solid #c9dcef; border-radius: 2.5mm; padding: 2.5mm 3mm; background: #f6faff; break-inside: avoid; }
+.card img { width: 100%; height: 34mm; object-fit: contain; background: #fff; border-radius: 1.5mm; display: block; margin-bottom: 1.5mm; }
+.card > b { display: block; font-size: 10.5pt; }
+.card span { font-size: 8.8pt; color: #3c5878; line-height: 1.35; display: block; }
+.card .q { float: right; font-weight: 700; color: #1b2430; }
+.fig { margin: 3mm 0; break-inside: avoid; text-align: center; }
+.fig svg { width: 100%; height: auto; }
+.fig figcaption { font-size: 8.5pt; color: #3c5878; margin-top: 1mm; }
+.warn { background: #fff3d6; border: .5mm solid #e0a100; border-radius: 2mm; padding: 2.5mm 3.5mm; margin: 3mm 0;
+        break-inside: avoid; }
+.warn > b:first-child { display: block; }
+.ok { background: #e7f6ea; border: .5mm solid #4caf6a; border-radius: 2mm; padding: 2.5mm 3.5mm; margin: 3mm 0; break-inside: avoid; }
+.tip { background: #e4f0fb; border: .4mm solid #9fc0e2; border-radius: 2mm; padding: 2.5mm 3.5mm; margin: 3mm 0; break-inside: avoid; }
+.steps { counter-reset: s; list-style: none; padding-left: 0; }
+.steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2.2mm; break-inside: avoid; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6mm; height: 6mm; border-radius: 50%;
+                      background: #e8492f; color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center;
+                      justify-content: center; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 9.3pt; break-inside: avoid; }
+th, td { border: .3mm solid #c9dcef; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+th { background: #e4f0fb; }
+code, .k { font-family: "SF Mono", Menlo, monospace; font-size: 8.8pt; background: #eef2f6; border-radius: 1mm; padding: 0 1mm; }
+.who { font-size: 9pt; color: #3c5878; }
+.credits { font-size: 7.8pt; color: #3c5878; line-height: 1.35; }
+.box { break-inside: avoid; }
+.check li { list-style: none; position: relative; }
+.check li::before { content: "☐"; position: absolute; left: -5mm; }
+</style>
+<body>
+
+<!-- ======================================================================================================= capa -->
+<section class="cover">
+  <div>
+    <p class="who">Cogu · guia de bancada</p>
+    <h1>Fase 0: eletrônica na mesa</h1>
+    <p class="lead">Antes de qualquer peça ir para dentro do robô, cada parte da eletrônica é ligada e testada sozinha, em
+    cima da mesa: o cabo de força, a placa, os dez servos, a IMU e as chaves dos pés. Assim, um defeito aparece onde é
+    fácil de achar e consertar.</p>
+    <svg viewBox="0 0 700 250" style="width:100%;margin-top:6mm">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#3c5878"/></marker></defs>
+      <g font-family="Avenir Next, Helvetica" font-size="13" text-anchor="middle">
+        <rect x="10" y="80" width="100" height="70" rx="8" fill="#f2c94c" stroke="#1b2430" stroke-width="2"/>
+        <text x="60" y="110" font-weight="700">Bateria</text><text x="60" y="128">2S 7,4 V</text>
+        <rect x="150" y="80" width="130" height="70" rx="8" fill="#fde2dc" stroke="#e8492f" stroke-width="2"/>
+        <text x="215" y="110" font-weight="700">Chicote</text><text x="215" y="128">fusível + chave</text>
+        <rect x="320" y="70" width="150" height="90" rx="8" fill="#1b2430"/>
+        <text x="395" y="105" fill="#fff" font-weight="700">Placa Waveshare</text><text x="395" y="125" fill="#cfe0f2">ESP32 + barramento</text>
+        <rect x="520" y="10" width="170" height="44" rx="8" fill="#e4f0fb" stroke="#9fc0e2"/><text x="605" y="37">10 servos STS3215</text>
+        <rect x="520" y="70" width="170" height="44" rx="8" fill="#e4f0fb" stroke="#9fc0e2"/><text x="605" y="97">IMU BMI270</text>
+        <rect x="520" y="130" width="170" height="44" rx="8" fill="#e4f0fb" stroke="#9fc0e2"/><text x="605" y="157">chaves dos pés</text>
+        <rect x="520" y="190" width="170" height="44" rx="8" fill="#e4f0fb" stroke="#9fc0e2"/><text x="605" y="217">Mac (USB) · iPhone (BLE)</text>
+        <path d="M110,115H148M280,115H318" stroke="#3c5878" stroke-width="3" marker-end="url(#ar)"/>
+        <path d="M470,100L518,32M470,110L518,92M470,120L518,152M470,135L518,212" stroke="#3c5878" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+      </g>
+    </svg>
+  </div>
+  <div>
+    <table>
+      <tr><th>Etapa</th><th>O que é</th><th>Precisa de</th><th>Tempo</th></tr>
+      <tr><td>0.1</td><td>Montar e testar o cabo de força (chicote)</td><td>solda, multímetro</td><td>1–2 h</td></tr>
+      <tr><td>0.2</td><td>Placa no USB, firmware da medula gravado</td><td>Mac, cabo USB-C</td><td>feito pelo Claude</td></tr>
+      <tr><td>0.3</td><td>Dar um ID a cada servo, um por vez</td><td>bateria + chicote + placa</td><td>30 min</td></tr>
+      <tr><td>0.4</td><td>Mexer um servo e levar os 10 ao centro</td><td>idem</td><td>20 min</td></tr>
+      <tr><td>0.5</td><td>Soldar e testar a IMU</td><td>solda fina</td><td>40 min</td></tr>
+      <tr><td>0.6</td><td>Soldar e testar as chaves dos pés</td><td>solda fina</td><td>20 min</td></tr>
+    </table>
+    <div class="legend"><span>⚠️ cuidado: pode estragar algo</span><span>✅ como saber que deu certo</span><span>🤖 parte do Claude</span></div>
+  </div>
+</section>
+
+<!-- ======================================================================================================= segurança -->
+<h2><span class="n">0.0</span>Antes de começar</h2>
+
+<h3>A bateria LiPo</h3>
+<div class="grid2">
+  <div>
+    <p>A bateria do Cogu é uma <b>LiPo 2S de 1500 mAh</b>: duas células de lítio em série, 7,4 V nominais. Ela tem dois
+    cabos: o <b>grosso</b> (vermelho e preto, com o plugue Deans), por onde passa a energia, e o <b>fino</b> (plugue
+    branco JST-XH de 3 pinos), que só serve para carregar e para o alarme ler cada célula.</p>
+    <table>
+      <tr><th>Tensão no plugue grosso</th><th>Significa</th></tr>
+      <tr><td>8,4 V</td><td>cheia (4,2 V por célula)</td></tr>
+      <tr><td>7,6–7,7 V</td><td>meia carga; é como ela vem da loja e como deve ser guardada</td></tr>
+      <tr><td>7,0 V</td><td><b>pare de usar e carregue</b> (3,5 V por célula)</td></tr>
+      <tr><td>abaixo de 6,4 V</td><td>bateria danificada; não carregue, descarte num ponto de coleta</td></tr>
+    </table>
+  </div>
+  <div class="card"><img src="img/lipo.jpg"><b>Uma LiPo 2S</b><span>A sua é parecida: cabo grosso com plugue de
+  força e cabo fino branco de balanceamento.</span></div>
+</div>
+<div class="warn"><b>⚠️ Regras da LiPo, sempre</b>
+<ul>
+  <li>Carregue só com o <b>ImaxRC B3 Pro</b>, pelo plugue branco, <b>dentro da bolsa antichamas</b>, em cima de algo
+  que não pega fogo e com você por perto. Nunca carregue de noite sem ninguém.</li>
+  <li>Os dois contatos do plugue Deans nunca podem se encostar, nem por um fio, uma pinça ou a ponta do multímetro. Um
+  curto numa LiPo derrete fios em um segundo.</li>
+  <li>Bateria estufada, furada ou quente demais para segurar: tire do circuito e ponha na bolsa, longe de tudo.</li>
+  <li>Deixe o <b>alarme de tensão</b> espetado no plugue branco sempre que a bateria estiver ligada no robô. Ajuste
+  para apitar em <b>3,5 V por célula</b>.</li>
+  <li>Nunca solde nada com a bateria conectada.</li>
+</ul></div>
+
+<h3>A placa Waveshare</h3>
+<div class="warn"><b>⚠️ A placa não tem proteção contra polaridade invertida</b>
+Pelo esquema da Waveshare, a tensão do plugue DC vai direto para os conectores dos servos, sem diodo de proteção.
+Positivo e negativo trocados podem queimar a placa e os servos. Por isso o teste do chicote (0.1) é obrigatório, e
+<b>nunca ligue a placa numa fonte de 12 V</b>: os STS3215 são de 7,4 V.</div>
+<p>Dois detalhes do esquema que importam na fase 0:</p>
+<ul>
+  <li><b>Só pelo USB, os servos ficam sem força.</b> O USB alimenta só a ESP32. A alimentação dos servos vem
+  exclusivamente do plugue DC, então qualquer teste com servo precisa da bateria.</li>
+  <li><b>USB e bateria podem ficar ligados ao mesmo tempo.</b> A placa junta as duas fontes por diodos.</li>
+</ul>
+
+<h3>Ferramentas</h3>
+<div class="grid3">
+  <div class="card"><img src="img/ferro.jpg"><b>Ferro de solda</b><span>De preferência com controle de temperatura
+  e ponta fina limpa. 350 °C nos fios; 380–400 °C nos conectores grandes (Deans, XT30).</span></div>
+  <div class="card"><img src="img/multimetro.jpg"><b>Multímetro</b><span>Duas funções: <b>continuidade</b> (o
+  bipe) e <b>tensão contínua</b> (V⎓, escala 20 V).</span></div>
+  <div class="card"><img src="img/desencapador.jpg"><b>Desencapador e alicate de corte</b><span>Desencape 5–6 mm
+  de fio para os conectores e 3 mm para os pinos da placa.</span></div>
+  <div class="card"><img src="img/terceira_mao.jpg"><b>Terceira mão</b><span>Segura o conector e o fio enquanto as
+  suas duas mãos cuidam do ferro e da solda.</span></div>
+  <div class="card"><img src="img/termo.jpg"><b>Termo-retrátil</b><span>Veio junto com os fios. Encolhe com
+  soprador térmico ou passando o corpo do ferro (não a ponta) por baixo.</span></div>
+  <div class="card"><img src="img/jumpers.jpg"><b>Jumpers fêmea</b><span>Para a IMU (0.5): uma ponta fêmea encaixa
+  nos pinos da IMU, a outra é cortada e soldada na placa.</span></div>
+</div>
+<p style="margin-top:2mm">Também: estanho fino com fluxo (0,8–1 mm), fluxo extra em pasta (ajuda muito nos pinos da
+placa), fita crepe, caneta de marcar e etiquetas para os servos.</p>
+
+<!-- ======================================================================================================= 0.1 -->
+<h2><span class="n">0.1</span>O cabo de força (chicote)</h2>
+<p>O chicote leva a energia da bateria até a placa e põe no caminho as duas proteções: o <b>fusível</b> (corta sozinho
+se houver curto) e a <b>chave</b> (você corta). Ele tem duas partes, unidas por um XT30:</p>
+<ul>
+  <li><b>A: o cabo da bateria.</b> Deans macho → fusível → chave → XT30 fêmea. Fica dentro do tambor, junto da
+  bateria.</li>
+  <li><b>B: o rabicho da placa.</b> XT30 macho → plugue DC 5,5 × 2,1. Fica na placa. O XT30 é que passa pela fenda
+  do tambor (6,5 × 12,5 mm).</li>
+</ul>
+
+<figure class="fig">
+<svg viewBox="0 0 760 300" font-family="Avenir Next, Helvetica" font-size="12">
+  <defs>
+    <marker id="dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,1L10,5L0,9z" fill="#5a6b80"/></marker>
+  </defs>
+  <!-- battery -->
+  <rect x="8" y="88" width="92" height="104" rx="8" fill="#f2c94c" stroke="#1b2430" stroke-width="2"/>
+  <text x="54" y="132" text-anchor="middle" font-weight="700">Bateria</text><text x="54" y="148" text-anchor="middle">LiPo 2S</text>
+  <path d="M100,120 C112,120 112,120 122,120" stroke="#d33" stroke-width="5" fill="none"/>
+  <path d="M100,160 C112,160 112,160 122,160" stroke="#222" stroke-width="5" fill="none"/>
+  <!-- deans pair -->
+  <rect x="122" y="106" width="26" height="68" rx="3" fill="#c0392b"/><text x="135" y="196" text-anchor="middle" font-size="10.5">Deans F</text>
+  <rect x="150" y="106" width="26" height="68" rx="3" fill="#e05a47"/><text x="163" y="96" text-anchor="middle" font-size="10.5">Deans M</text>
+  <text x="135" y="212" text-anchor="middle" font-size="9.5" fill="#5a6b80">(da bateria)</text>
+  <!-- red path -->
+  <path d="M176,120 H232" stroke="#d33" stroke-width="5"/>
+  <!-- fuse holder -->
+  <rect x="232" y="104" width="78" height="32" rx="12" fill="#2b2b2b"/><rect x="258" y="96" width="26" height="12" rx="2" fill="#4aa3df"/>
+  <text x="271" y="125" text-anchor="middle" fill="#fff" font-size="10.5">10 A</text>
+  <text x="271" y="88" text-anchor="middle" font-weight="700">porta-fusível</text>
+  <path d="M310,120 H372" stroke="#d33" stroke-width="5"/>
+  <!-- switch -->
+  <rect x="372" y="100" width="58" height="40" rx="4" fill="#1b2430"/><rect x="380" y="92" width="42" height="14" rx="3" fill="#555" transform="rotate(-8 401 99)"/>
+  <text x="401" y="125" text-anchor="middle" fill="#fff" font-size="10.5">KCD1</text>
+  <text x="401" y="82" text-anchor="middle" font-weight="700">chave</text>
+  <path d="M430,120 H492" stroke="#d33" stroke-width="5"/>
+  <!-- black path -->
+  <path d="M176,160 H492" stroke="#222" stroke-width="5"/>
+  <!-- xt30 pair -->
+  <rect x="492" y="104" width="30" height="72" rx="3" fill="#f2c94c" stroke="#9b7d14"/><text x="507" y="196" text-anchor="middle" font-size="10.5">XT30 F</text>
+  <rect x="524" y="104" width="30" height="72" rx="3" fill="#f7dc7a" stroke="#9b7d14"/><text x="539" y="96" text-anchor="middle" font-size="10.5">XT30 M</text>
+  <text x="507" y="126" text-anchor="middle" font-weight="700">+</text><text x="507" y="166" text-anchor="middle" font-weight="700">−</text>
+  <!-- pigtail -->
+  <path d="M554,120 H620" stroke="#d33" stroke-width="5"/><path d="M554,160 H620" stroke="#222" stroke-width="5"/>
+  <path d="M620,120 Q640,120 640,136 M620,160 Q640,160 640,144" stroke="#5a5a5a" stroke-width="6" fill="none"/>
+  <rect x="640" y="124" width="46" height="32" rx="4" fill="#333"/><rect x="686" y="130" width="22" height="20" fill="#bbb"/>
+  <text x="680" y="182" text-anchor="middle" font-weight="700">plugue DC</text><text x="680" y="197" text-anchor="middle" font-size="10.5">5,5 × 2,1, centro +</text>
+  <text x="726" y="144" font-size="11">→ placa</text>
+  <!-- part labels -->
+  <path d="M150,240 H554" stroke="#e8492f" stroke-width="2" marker-start="url(#dm)" marker-end="url(#dm)"/>
+  <text x="352" y="258" text-anchor="middle" font-weight="700" fill="#e8492f">A · cabo da bateria (dentro do tambor)</text>
+  <path d="M524,280 H708" stroke="#3c5878" stroke-width="2" marker-start="url(#dm)" marker-end="url(#dm)"/>
+  <text x="616" y="298" text-anchor="middle" font-weight="700" fill="#3c5878">B · rabicho da placa</text>
+  <!-- lengths -->
+  <g font-size="10" fill="#5a6b80" text-anchor="middle">
+    <text x="204" y="112">fio do</text><text x="341" y="112">fio do</text><text x="461" y="112">~10 cm</text>
+    <text x="204" y="140" font-size="9">porta-fusível</text><text x="341" y="140" font-size="9">porta-fusível</text>
+    <text x="330" y="178">preto, 22 AWG, mesmo comprimento do caminho vermelho</text>
+    <text x="587" y="112">~8 cm</text>
+  </g>
+</svg>
+<figcaption>O positivo (vermelho) passa pelo fusível e pela chave. O negativo (preto) vai direto. Os comprimentos são para
+a bancada, com folga; o comprimento final sai na fase 3, e a sobra se enrola com velcro.</figcaption>
+</figure>
+
+<h3>As peças do chicote</h3>
+<div class="grid3">
+  <div class="card"><img src="img/deans.jpg"><b>Deans T (T-plug) <span class="q">1 macho</span></b><span>A bateria
+  já vem com o <b>fêmea</b>. No chicote vai o <b>macho</b>, o das lâminas expostas. Use o segundo par como gabarito.</span></div>
+  <div class="card">
+    <svg viewBox="0 0 200 110" style="width:100%;height:34mm;background:#fff;border-radius:1.5mm;display:block;margin-bottom:1.5mm">
+      <g transform="translate(18,14)">
+        <path d="M0,10 L10,0 H56 V80 H0 Z" fill="#f2c94c" stroke="#9b7d14" stroke-width="2"/>
+        <circle cx="28" cy="24" r="8" fill="#fff" stroke="#9b7d14" stroke-width="2"/><circle cx="28" cy="58" r="8" fill="#fff" stroke="#9b7d14" stroke-width="2"/>
+        <text x="28" y="-2" text-anchor="middle" font-size="11" font-family="Helvetica">fêmea</text>
+        <text x="46" y="29" font-size="13" font-weight="700" font-family="Helvetica">+</text>
+      </g>
+      <g transform="translate(110,14)">
+        <path d="M0,10 L10,0 H56 V80 H0 Z" fill="#f7dc7a" stroke="#9b7d14" stroke-width="2"/>
+        <rect x="23" y="17" width="10" height="14" rx="5" fill="#d9b23a"/><rect x="23" y="51" width="10" height="14" rx="5" fill="#d9b23a"/>
+        <text x="28" y="-2" text-anchor="middle" font-size="11" font-family="Helvetica">macho</text>
+      </g>
+      <text x="100" y="106" text-anchor="middle" font-size="9.5" font-family="Helvetica" fill="#5a6b80">os dois cantos chanfrados marcam o lado</text>
+    </svg>
+    <b>XT30 <span class="q">1 par</span></b><span>Desenho: não há foto livre. O <b>fêmea</b> (contatos escondidos) vai
+  do lado da bateria, o <b>macho</b> no rabicho. O <b>+</b> vem gravado no plástico.</span></div>
+  <div class="card"><img src="img/fusiveis.jpg"><b>Fusível mini lâmina 10 A <span class="q">1</span></b><span>O
+  seu é o <b>mini</b>, o menor da foto (no 10 A, o corpo vermelho). Encaixa no porta-fusível com fio DNI 7514.</span></div>
+  <div class="card">
+    <svg viewBox="0 0 200 110" style="width:100%;height:34mm;background:#fff;border-radius:1.5mm;display:block;margin-bottom:1.5mm" font-family="Helvetica">
+      <rect x="55" y="18" width="90" height="48" rx="5" fill="#1b2430"/>
+      <path d="M62,22 L138,14 L138,30 L62,36 Z" fill="#555"/>
+      <text x="74" y="31" fill="#fff" font-size="11" font-weight="700">I</text><text x="124" y="27" fill="#fff" font-size="11" font-weight="700">O</text>
+      <rect x="75" y="66" width="10" height="26" fill="#c9a640"/><rect x="115" y="66" width="10" height="26" fill="#c9a640"/>
+      <circle cx="80" cy="84" r="2.5" fill="#fff"/><circle cx="120" cy="84" r="2.5" fill="#fff"/>
+      <text x="100" y="106" text-anchor="middle" font-size="9.5" fill="#5a6b80">2 terminais: tanto faz qual é qual</text>
+    </svg>
+    <b>Chave gangorra KCD1 <span class="q">1</span></b><span>Corta só o positivo. <b>I</b> = ligado,
+  <b>O</b> = desligado. Se a sua tiver 3 terminais, veja a nota em "Passo a passo".</span></div>
+  <div class="card"><img src="img/plugue_dc.jpg"><b>Plugue DC 5,5 × 2,1 <span class="q">1 macho</span></b><span>Na
+  foto, um macho (direita) e um fêmea com bornes de parafuso. O seu pode ser de soldar ou com rabicho; o que importa é
+  <b>centro positivo</b>.</span></div>
+  <div class="card"><img src="img/termo.jpg"><b>Fio de silicone 22 AWG + termo-retrátil</b><span>Vermelho para o
+  positivo, preto para o negativo. Cada solda leva um pedaço de termo de ~15 mm, <b>enfiado antes de soldar</b>.</span></div>
+</div>
+
+<h3>As duas polaridades que você precisa acertar</h3>
+<div class="grid2">
+<figure class="fig" style="margin:0">
+<svg viewBox="0 0 330 180" font-family="Avenir Next, Helvetica" font-size="11">
+  <text x="165" y="14" text-anchor="middle" font-weight="700" font-size="12">Deans: olhando de frente para os contatos</text>
+  <g transform="translate(30,30)">
+    <rect width="100" height="100" rx="6" fill="#c0392b"/>
+    <rect x="18" y="22" width="64" height="14" rx="2" fill="#1a1a1a"/><rect x="43" y="46" width="14" height="40" rx="2" fill="#1a1a1a"/>
+    <text x="50" y="122" text-anchor="middle">fêmea (bateria)</text>
+  </g>
+  <g transform="translate(190,30)">
+    <rect width="100" height="100" rx="6" fill="#e05a47"/>
+    <rect x="18" y="22" width="64" height="14" rx="2" fill="#e6c36a"/><rect x="43" y="46" width="14" height="40" rx="2" fill="#e6c36a"/>
+    <text x="50" y="122" text-anchor="middle">macho (chicote)</text>
+  </g>
+  <text x="165" y="172" text-anchor="middle" fill="#5a6b80">a lâmina deitada encaixa na deitada; a em pé, na em pé</text>
+</svg>
+<figcaption>Veja em qual fenda do fêmea da bateria chega o fio <b>vermelho</b> (quase sempre a deitada, mas confira na sua).
+No macho, a lâmina da <b>mesma posição</b> recebe o seu fio vermelho.</figcaption>
+</figure>
+<figure class="fig" style="margin:0">
+<svg viewBox="0 0 330 180" font-family="Avenir Next, Helvetica" font-size="11">
+  <text x="165" y="14" text-anchor="middle" font-weight="700" font-size="12">Plugue DC 5,5 × 2,1 (corte)</text>
+  <rect x="40" y="60" width="160" height="56" rx="6" fill="#9aa3ad"/>
+  <rect x="40" y="76" width="160" height="24" fill="#d8dde2"/>
+  <rect x="40" y="82" width="160" height="12" fill="#c9a640"/>
+  <rect x="200" y="54" width="70" height="68" rx="6" fill="#333"/>
+  <text x="40" y="52" fill="#3c5878">capa externa (5,5 mm) = <tspan font-weight="700">−</tspan></text>
+  <text x="40" y="136" fill="#3c5878">tubo do centro (2,1 mm) = <tspan font-weight="700" fill="#d33">+</tspan></text>
+  <text x="235" y="92" fill="#fff" text-anchor="middle">fios</text>
+  <text x="165" y="160" text-anchor="middle" fill="#5a6b80">plugue de soldar: aba curta = centro (+),</text><text x="165" y="175" text-anchor="middle" fill="#5a6b80">aba longa = capa (−)</text>
+</svg>
+<figcaption>A placa espera <b>centro positivo</b>. O teste final da página seguinte confere isso contra a própria placa,
+sem ligar nada.</figcaption>
+</figure>
+</div>
+
+<h3>Passo a passo: parte A (cabo da bateria)</h3>
+<ol class="steps">
+  <li><b>Separe e corte.</b> Um pedaço de fio preto de ~35 cm (sobra; você corta depois de montar o vermelho) e um
+  vermelho de ~10 cm (chave → XT30). O porta-fusível já vem com os dois fios dele: encurte cada um para ~6 cm.</li>
+  <li><b>Desencape</b> 5 mm de cada ponta e <b>estanhe</b>: aqueça o fio por baixo e encoste o estanho por cima, até
+  ele escorrer para dentro dos fios trançados. A ponta fica prateada e rígida.</li>
+  <li><b>Deans macho.</b> Encaixe-o no Deans fêmea <b>sobressalente</b> (nunca no da bateria): o par fechado segura as
+  lâminas alinhadas enquanto o plástico esquenta. Prenda na terceira mão. Enfie o termo-retrátil nos dois fios. Estanhe a
+  parte de trás de cada lâmina, encoste o fio estanhado e aqueça os dois juntos por 2–3 s, até o estanho fundir junto.
+  <b>Vermelho</b> do porta-fusível na lâmina que fica na posição do vermelho da bateria; <b>preto</b> na outra.
+  Espere esfriar sem mexer.</li>
+  <li><b>Chave.</b> O outro fio do porta-fusível vai num terminal da KCD1. Passe a ponta pelo furo do terminal, dobre e
+  solde. O fio vermelho de 10 cm vai no outro terminal. Termo-retrátil cobrindo cada terminal inteiro.
+  <div class="tip">Se a sua KCD1 tiver <b>3 terminais</b>: com o multímetro em continuidade, ache os dois que bipam com a
+  chave em <b>I</b> e não bipam em <b>O</b>. Use só esses dois; o terceiro (da lâmpada) fica sem nada, coberto por
+  termo.</div></li>
+  <li><b>XT30 fêmea.</b> Encaixado num XT30 macho sobressalente, como no Deans. Termo nos fios antes. Vermelho (da chave)
+  no contato marcado <b>+</b>, preto no outro. Seja rápido: o plástico do XT30 amolece fácil. Corte o preto no
+  comprimento do caminho vermelho antes de soldar.</li>
+  <li><b>Encolha</b> todos os termos e ponha o <b>fusível de 10 A</b> no porta-fusível.</li>
+</ol>
+
+<h3>Passo a passo: parte B (rabicho da placa)</h3>
+<ol class="steps">
+  <li>Dois fios de ~8 cm, um vermelho e um preto. Se o plugue DC for de soldar, <b>enfie a capa de plástico dele nos fios
+  primeiro</b>, e depois os termos.</li>
+  <li><b>XT30 macho</b>, encaixado no fêmea que você acabou de fazer (sem bateria!): vermelho no <b>+</b>, preto no −.</li>
+  <li><b>Plugue DC</b>: vermelho na aba do <b>centro</b> (a curta), preto na aba da <b>capa</b> (a longa). Termo na aba do
+  centro, para ela não tocar na outra, e então rosqueie a capa. Se o plugue vier com rabicho pronto, descubra com o
+  bipe qual fio vai no centro e emende esse no vermelho (emenda com termo).</li>
+</ol>
+
+<h3>Os testes (antes de ligar a placa) ✅</h3>
+<p>Multímetro em <b>continuidade</b> (bipe), <b>sem bateria</b>, as duas partes encaixadas:</p>
+<table>
+  <tr><th>#</th><th>Ponta vermelha</th><th>Ponta preta</th><th>Chave</th><th>Resultado certo</th></tr>
+  <tr><td>1</td><td>lâmina + do Deans macho</td><td>tubo do centro do plugue DC</td><td>I</td><td>bipa</td></tr>
+  <tr><td>2</td><td>idem</td><td>idem</td><td>O</td><td><b>não</b> bipa</td></tr>
+  <tr><td>3</td><td>lâmina − do Deans macho</td><td>capa do plugue DC</td><td>qualquer</td><td>bipa</td></tr>
+  <tr><td>4</td><td>lâmina + do Deans</td><td>lâmina − do Deans</td><td>I e O</td><td><b>nunca</b> bipa (senão há curto)</td></tr>
+  <tr><td>5</td><td>centro do plugue DC</td><td>capa do plugue DC</td><td>I</td><td><b>não</b> bipa</td></tr>
+</table>
+<p><b>Teste da polaridade contra a placa</b> (ainda sem bateria, placa desligada do USB): encaixe o plugue DC na placa.
+Com o bipe, toque uma ponta no contato <b>−</b> do XT30 e a outra no pino <b>G</b> de um conector de servo da placa.
+Tem que bipar. Depois, o <b>+</b> do XT30 com o pino <b>V</b>: bipa também. Se for o contrário, <b>pare</b>: o plugue
+está invertido.</p>
+<p><b>Com a bateria</b>, multímetro em <b>V⎓ 20 V</b>, chave em O, placa desconectada: ligue a bateria no Deans. Pontas
+no XT30 fêmea (vermelha no +): <b>0 V</b>. Chave em I: <b>7,4–8,4 V</b>, número positivo. Chave em O de novo.</p>
+<div class="ok">✅ Os 5 bipes certos, a polaridade bate com a placa, 0 V com a chave em O e ~7,6 V em I.
+<b>Só então</b> ligue na placa: chave em O, encaixe o plugue DC, chave em I. O LED de força acende.</div>
+
+<!-- ======================================================================================================= 0.2 -->
+<h2><span class="n">0.2</span>A placa no USB</h2>
+<p>A placa veio com um firmware de demonstração da Waveshare. 🤖 Ele foi trocado pela <b>medula</b>, o firmware do
+Cogu, gravado pelo cabo USB-C do Mac. Já foi feito em 28/11: a placa roda a medula. Se um dia for preciso gravar de novo: <code>cd firmware/medula/esp32 &amp;&amp; pio run -t upload</code>.</p>
+<figure class="fig">
+<svg viewBox="0 0 760 250" font-family="Avenir Next, Helvetica" font-size="12">
+  <text x="380" y="16" text-anchor="middle" font-weight="700" font-size="13">Placa Waveshare, lado dos conectores (desenho)</text>
+  <rect x="120" y="36" width="520" height="190" rx="14" fill="#1b2430"/>
+  <circle cx="146" cy="62" r="11" fill="#fff"/><circle cx="614" cy="62" r="11" fill="#fff"/><circle cx="146" cy="200" r="11" fill="#fff"/><circle cx="614" cy="200" r="11" fill="#fff"/>
+  <rect x="80" y="92" width="70" height="62" rx="4" fill="#111" stroke="#666"/><text x="60" y="126" text-anchor="end" fill="#1b2430">plugue DC</text><text x="60" y="142" text-anchor="end" fill="#5a6b80" font-size="10.5">6–12 V (use 7,4–8,4)</text>
+  <rect x="200" y="50" width="70" height="26" rx="3" fill="#f4f1ea"/><text x="235" y="68" text-anchor="middle" font-size="10">S  V  G</text>
+  <rect x="200" y="186" width="70" height="26" rx="3" fill="#f4f1ea"/><text x="235" y="204" text-anchor="middle" font-size="10">S  V  G</text>
+  <text x="235" y="104" text-anchor="middle" fill="#cfe0f2" font-size="10.5">servos (barramento)</text><text x="235" y="168" text-anchor="middle" fill="#cfe0f2" font-size="10.5">os 2 são o mesmo</text>
+  <rect x="330" y="62" width="200" height="40" rx="3" fill="#0a2a4a" stroke="#4aa3df"/><text x="430" y="87" text-anchor="middle" fill="#9fd0f5">OLED</text>
+  <rect x="440" y="160" width="60" height="44" rx="6" fill="#bbb"/><text x="470" y="186" text-anchor="middle" font-size="10.5">USB-C</text>
+  <rect x="566" y="96" width="22" height="22" rx="3" fill="#777"/><text x="600" y="112" fill="#cfe0f2" font-size="10.5">BOOT</text>
+  <rect x="566" y="150" width="22" height="22" rx="3" fill="#777"/><text x="600" y="166" fill="#cfe0f2" font-size="10.5">EN</text>
+  <text x="680" y="112" fill="#1b2430" font-size="10.5">gravação</text><text x="680" y="166" fill="#1b2430" font-size="10.5">reinicia</text>
+  <text x="470" y="240" text-anchor="middle" fill="#5a6b80" font-size="10.5">→ Mac</text>
+  <text x="380" y="140" text-anchor="middle" fill="#cfe0f2" font-size="10.5">a ESP32 fica do outro lado da placa</text>
+</svg>
+<figcaption>Desenho simplificado a partir do diagrama da Waveshare
+(docs.waveshare.com/Servo_Driver_with_ESP32). S = sinal, V = tensão da bateria, G = negativo.</figcaption>
+</figure>
+
+<h3>Como conversar com a placa (console)</h3>
+<p>Com a placa no USB, no Terminal do Mac:</p>
+<p><code>cd firmware/medula/esp32 &amp;&amp; pio device monitor</code> &nbsp;(115200 baud; para sair, <span class="k">Ctrl</span>+<span class="k">C</span>)</p>
+<p>Ao ligar (ou apertar <b>EN</b>), a placa conta o que achou. Só no USB, sem nada ligado, aparece:</p>
+<pre style="font-size:8.3pt;background:#eef2f6;border-radius:2mm;padding:2mm 3mm;white-space:pre-wrap">Cogu medula: 0 de 10 servos, IMU ausente (nada respondeu em 0x68 nem 0x69), pes E solto D solto.
+  sem resposta: 1 2 3 4 5 11 12 13 14 15
+  I2C (SDA 21, SCL 22) responde em: 0x3C (OLED)</pre>
+<p>Isso está certo nesta etapa. Cada comando é uma linha, terminada com <b>Enter</b>:</p>
+<table>
+  <tr><th>Comando</th><th>O que faz</th><th>Exemplo</th></tr>
+  <tr><td><code>ajuda</code></td><td>lista os comandos</td><td><code>ajuda</code></td></tr>
+  <tr><td><code>s</code></td><td>resumo: tempo do laço, servos que respondem, IMU, pés, bateria</td><td><code>s</code></td></tr>
+  <tr><td><code>busca</code></td><td>procura servos em todos os IDs (~0,5 s)</td><td><code>busca</code></td></tr>
+  <tr><td><code>id &lt;atual&gt; &lt;novo&gt;</code></td><td>troca o ID de um servo (grava no próprio servo)</td><td><code>id 1 4</code></td></tr>
+  <tr><td><code>move &lt;id&gt; &lt;pos&gt;</code></td><td>liga o torque e leva o servo à posição (0–4095; centro 2048)</td><td><code>move 4 2048</code></td></tr>
+  <tr><td><code>le &lt;id&gt;</code></td><td>posição, tensão, temperatura, carga, erros</td><td><code>le 4</code></td></tr>
+  <tr><td><code>torque &lt;id|todos&gt; off</code></td><td>solta o servo (gira à mão)</td><td><code>torque todos off</code></td></tr>
+  <tr><td><code>imu</code></td><td>acelerômetro (m/s²) e giroscópio (rad/s)</td><td><code>imu</code></td></tr>
+  <tr><td><code>pes</code></td><td>estado das chaves dos pés</td><td><code>pes</code></td></tr>
+  <tr><td><code>p</code> / <code>t</code></td><td>posição crua dos 10 (calibração) / liga a medula (só com os 10 servos e a IMU)</td><td></td></tr>
+</table>
+<div class="tip">Se preferir, deixe a placa no USB e me peça: eu abro o console daqui e rodo os comandos enquanto você
+mexe nas peças.</div>
+<div class="ok">✅ O console responde, e no iPhone o app gratuito <b>nRF Connect</b> (aba Scanner) mostra um aparelho
+chamado <b>Cogu</b>.</div>
+
+<!-- ======================================================================================================= 0.3 -->
+<h2><span class="n">0.3</span>Um ID para cada servo</h2>
+<p>Os dez servos ficam pendurados no <b>mesmo fio</b> (é um barramento: cada servo tem dois conectores iguais, um de
+entrada e um de saída). A placa chama cada um pelo número, o <b>ID</b>. Todo STS3215 sai de fábrica com o <b>ID 1</b>,
+então, com dois servos novos ligados juntos, os dois respondem ao mesmo chamado e o barramento embaralha. Por isso cada
+servo ganha o seu número <b>sozinho na placa</b>.</p>
+<table>
+  <tr><th></th><th>yaw (gira a perna)</th><th>roll (abre a perna)</th><th>pitch (frente/trás)</th><th>joelho</th><th>tornozelo</th></tr>
+  <tr><th>Perna esquerda</th><td><b>1</b></td><td><b>2</b></td><td><b>3</b></td><td><b>4</b></td><td><b>5</b></td></tr>
+  <tr><th>Perna direita</th><td><b>11</b></td><td><b>12</b></td><td><b>13</b></td><td><b>14</b></td><td><b>15</b></td></tr>
+</table>
+<figure class="fig">
+<svg viewBox="0 0 760 170" font-family="Avenir Next, Helvetica" font-size="12">
+  <rect x="10" y="60" width="90" height="56" rx="6" fill="#f2c94c" stroke="#1b2430"/><text x="55" y="92" text-anchor="middle" font-weight="700">bateria</text>
+  <path d="M100,88 H150" stroke="#d33" stroke-width="4"/><rect x="150" y="70" width="90" height="36" rx="5" fill="#fde2dc" stroke="#e8492f"/><text x="195" y="93" text-anchor="middle">chicote</text>
+  <path d="M240,88 H300" stroke="#d33" stroke-width="4"/>
+  <rect x="300" y="40" width="200" height="100" rx="10" fill="#1b2430"/><text x="400" y="95" text-anchor="middle" fill="#fff" font-weight="700">placa</text>
+  <path d="M400,140 V162 H660" stroke="#999" stroke-width="4" fill="none"/><text x="560" y="156" fill="#5a6b80">USB → Mac (console)</text>
+  <path d="M500,70 H580" stroke="#f4f1ea" stroke-width="6"/><path d="M500,70 H580" stroke="#1b2430" stroke-width="1" stroke-dasharray="2 3"/>
+  <rect x="580" y="40" width="100" height="62" rx="6" fill="#2d2d2d"/><text x="630" y="70" text-anchor="middle" fill="#fff" font-weight="700">1 servo</text>
+  <text x="630" y="88" text-anchor="middle" fill="#cfe0f2" font-size="10.5">só este</text>
+  <text x="630" y="30" text-anchor="middle" fill="#e8492f" font-weight="700">um de cada vez</text>
+</svg>
+</figure>
+<ol class="steps">
+  <li><b>Monte a bancada:</b> placa no USB, console aberto, chicote na placa com a chave em <b>O</b>, bateria no Deans com
+  o alarme no plugue branco. <b>Chave em I.</b> (Sem a bateria, os servos não acordam: o USB não alimenta os servos.)</li>
+  <li><b>Encaixe um servo novo</b> em qualquer um dos dois conectores S V G da placa, com o cabo que veio com ele. O
+  plugue só entra de um jeito.</li>
+  <li><code>busca</code> → deve listar só o <b>1</b>.</li>
+  <li><code>id 1 4</code> (troque o 4 pelo número que esse servo vai ter). O firmware grava, confere e avisa se deu
+  certo.</li>
+  <li><code>busca</code> → deve listar só o <b>4</b>. <b>Etiqueta no servo agora.</b></li>
+  <li>Aproveite e faça a etapa 0.4 com ele (é o mesmo servo no mesmo lugar). Depois <b>chave em O</b>, tire o servo e
+  ponha o próximo. Repita até os dez.</li>
+</ol>
+<div class="warn"><b>⚠️ Troque de servo sempre com a chave em O.</b> E nunca ligue dois servos novos juntos: os dois são ID 1.</div>
+<div class="tip">Etiqueta: um pedaço de fita crepe na tampa do servo com o número e a perna ("E 4 joelho"). Os servos
+são iguais; o número é que decide onde cada um vai na fase 2.</div>
+<div class="ok">✅ A busca encontra exatamente o ID que você deu, e nenhum outro.</div>
+
+<!-- ======================================================================================================= 0.4 -->
+<h2><span class="n">0.4</span>Mexer um servo e levar os dez ao centro</h2>
+<p>Com um servo só no barramento (já com o seu ID), a bateria ligada e a chave em I:</p>
+<ol class="steps">
+  <li><code>le 4</code> → mostra a posição atual e a <b>tensão</b>. Meça a bateria no XT30 com o multímetro: os dois
+  números devem bater (±0,2 V).</li>
+  <li><code>move 4 1500</code> e depois <code>move 4 2600</code> → o horn gira para um lado e para o outro (devagar: 600
+  passos/s, uns 50° por segundo).</li>
+  <li><code>move 4 2048</code> → <b>centro</b>. Deixe-o lá: o servo segura a posição enquanto estiver com torque.</li>
+  <li><code>le 4</code> de novo → a posição deve ler 2048 (±2). Pronto: chave em O e próximo servo. Desligado, o servo
+  não gira sozinho; só não force o horn com a mão.</li>
+</ol>
+<p><b>O centro (posição 2048)</b> é o meio do giro do servo. Na montagem (fase 2), cada servo entra parado em 2048 com a
+junta na posição zero do modelo: perna reta, pé paralelo ao chão. O que sobrar de diferença é medido na calibração
+(fase 4) e corrigido no firmware.</p>
+<div class="tip"><b>Já prendeu o horn antes de centralizar?</b> Sem problema. Mande o servo para 2048 com o horn solto
+(sem nada encostado nele) e siga. Se, na montagem, os furos do horn não caírem nos da peça, tire o parafuso do centro,
+puxe o horn reto e encaixe no dente mais próximo, com o servo ainda em 2048.</div>
+<div class="warn">⚠️ Não gire o horn com a mão enquanto o torque estiver ligado: força a engrenagem. Com o torque desligado,
+pode.</div>
+<div class="ok">✅ O servo gira para os dois lados, a tensão que ele informa bate com a do multímetro (±0,2 V) e ele fica
+parado em 2048. Repita para os dez.</div>
+
+<!-- ======================================================================================================= 0.5 -->
+<h2><span class="n">0.5</span>A IMU (BMI270)</h2>
+<p>A IMU é o "ouvido interno" do Cogu: mede para que lado é o chão (acelerômetro) e quanto ele está girando
+(giroscópio). Ela conversa com a ESP32 por <b>I²C</b>, que são 4 fios: <b>3,3 V</b>, <b>GND</b>, <b>SDA</b> (dados) e
+<b>SCL</b> (relógio).</p>
+<div class="warn"><b>⚠️ A placa não tem conector para isso</b>
+Pelo esquema da Waveshare, o I²C da ESP32 (pinos IO21 e IO22) vai só para a telinha OLED, sem nenhum conector livre. Os
+fios da IMU precisam ser <b>soldados direto na placa</b>. É a solda mais delicada da fase 0: use ponta fina, fluxo e
+calma. Faça com a placa <b>desligada</b> do USB e da bateria.</div>
+
+<figure class="fig">
+<svg viewBox="0 0 760 430" font-family="Avenir Next, Helvetica" font-size="11.5">
+<text x="380" y="16" text-anchor="middle" font-weight="700" font-size="13">Módulo ESP32-WROOM-32 visto por cima (antena para cima)</text>
+<rect x="250" y="30" width="260" height="380" rx="6" fill="#d9dde2" stroke="#8a929c"/>
+<rect x="250" y="30" width="260" height="80" rx="6" fill="#c6ccd3"/><text x="380" y="76" text-anchor="middle" fill="#5a6b80">antena (sem pinos)</text>
+<rect x="280" y="128" width="200" height="250" rx="4" fill="#b8bec6"/><text x="380" y="250" text-anchor="middle" fill="#4a5563" font-size="13">tampa metálica</text>
+<rect x="242" y="120.0" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="128.0" text-anchor="end" fill="#1b2430">1 GND</text>
+<rect x="242" y="139.5" width="14" height="9" fill="#c9a640"/>
+<rect x="238" y="137.0" width="22" height="14" fill="none" stroke="#e8492f" stroke-width="2.5"/>
+<text x="232" y="147.5" text-anchor="end" fill="#e8492f" font-weight="700">2 3V3 · 3V3 (opção)</text>
+<rect x="242" y="159.0" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="167.0" text-anchor="end" fill="#1b2430">3 EN</text>
+<rect x="242" y="178.5" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="186.5" text-anchor="end" fill="#1b2430">4 VP</text>
+<rect x="242" y="198.0" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="206.0" text-anchor="end" fill="#1b2430">5 VN</text>
+<rect x="242" y="217.5" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="225.5" text-anchor="end" fill="#1b2430">6 IO34</text>
+<rect x="242" y="237.0" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="245.0" text-anchor="end" fill="#1b2430">7 IO35</text>
+<rect x="242" y="256.5" width="14" height="9" fill="#c9a640"/>
+<rect x="238" y="254.0" width="22" height="14" fill="none" stroke="#2e86de" stroke-width="2.5"/>
+<text x="232" y="264.5" text-anchor="end" fill="#2e86de" font-weight="700">8 IO32 · pé esquerdo</text>
+<rect x="242" y="276.0" width="14" height="9" fill="#c9a640"/>
+<rect x="238" y="273.5" width="22" height="14" fill="none" stroke="#2e86de" stroke-width="2.5"/>
+<text x="232" y="284.0" text-anchor="end" fill="#2e86de" font-weight="700">9 IO33 · pé direito</text>
+<rect x="242" y="295.5" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="303.5" text-anchor="end" fill="#1b2430">10 IO25</text>
+<rect x="242" y="315.0" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="323.0" text-anchor="end" fill="#1b2430">11 IO26</text>
+<rect x="242" y="334.5" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="342.5" text-anchor="end" fill="#1b2430">12 IO27</text>
+<rect x="242" y="354.0" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="362.0" text-anchor="end" fill="#1b2430">13 IO14</text>
+<rect x="242" y="373.5" width="14" height="9" fill="#c9a640"/>
+<text x="232" y="381.5" text-anchor="end" fill="#1b2430">14 IO12</text>
+<rect x="504" y="120.0" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="128.0" fill="#1b2430">38 GND · GND</text>
+<rect x="504" y="139.5" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="147.5" fill="#1b2430">37 IO23</text>
+<rect x="504" y="159.0" width="14" height="9" fill="#c9a640"/>
+<rect x="500" y="156.5" width="22" height="14" fill="none" stroke="#27ae60" stroke-width="2.5"/>
+<text x="528" y="167.0" fill="#27ae60" font-weight="700">36 IO22 · SCL da IMU</text>
+<rect x="504" y="178.5" width="14" height="9" fill="#c9a640"/>
+<rect x="500" y="176.0" width="22" height="14" fill="none" stroke="#e8492f" stroke-width="2.5"/>
+<text x="528" y="186.5" fill="#e8492f">35 TXD0 · não encostar</text>
+<rect x="504" y="198.0" width="14" height="9" fill="#c9a640"/>
+<rect x="500" y="195.5" width="22" height="14" fill="none" stroke="#e8492f" stroke-width="2.5"/>
+<text x="528" y="206.0" fill="#e8492f">34 RXD0 · não encostar</text>
+<rect x="504" y="217.5" width="14" height="9" fill="#c9a640"/>
+<rect x="500" y="215.0" width="22" height="14" fill="none" stroke="#27ae60" stroke-width="2.5"/>
+<text x="528" y="225.5" fill="#27ae60" font-weight="700">33 IO21 · SDA da IMU</text>
+<rect x="504" y="237.0" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="245.0" fill="#1b2430">32 —</text>
+<rect x="504" y="256.5" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="264.5" fill="#1b2430">31 IO19</text>
+<rect x="504" y="276.0" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="284.0" fill="#1b2430">30 IO18</text>
+<rect x="504" y="295.5" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="303.5" fill="#1b2430">29 IO5</text>
+<rect x="504" y="315.0" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="323.0" fill="#1b2430">28 IO17</text>
+<rect x="504" y="334.5" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="342.5" fill="#1b2430">27 IO16</text>
+<rect x="504" y="354.0" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="362.0" fill="#1b2430">26 IO4</text>
+<rect x="504" y="373.5" width="14" height="9" fill="#c9a640"/>
+<text x="528" y="381.5" fill="#1b2430">25 IO0</text>
+<text x="380" y="398" text-anchor="middle" fill="#5a6b80" font-size="10.5">pinos 15–24 na borda de baixo (não usados)</text>
+<text x="380" y="426" text-anchor="middle" fill="#5a6b80" font-size="10.5">numeração da Espressif: 1–14 descendo pela esquerda, 25–38 subindo pela direita</text>
+</svg>
+<figcaption>Os pinos são as meias-luas douradas na borda do módulo. Verde: I²C da IMU. Azul: chaves dos pés (0.6). Vermelho: 34 e 35 são o USB do console; uma ponte de solda ali impede de gravar a placa.</figcaption>
+</figure>
+<h3>Os 4 pontos de solda</h3>
+<table>
+  <tr><th>Fio</th><th>Na IMU</th><th>Na placa Waveshare</th><th>Cor sugerida</th></tr>
+  <tr><td>SCL</td><td>SCL</td><td>pino <b>36</b> do módulo (IO22): 3º de cima para baixo, à direita</td><td>amarelo</td></tr>
+  <tr><td>SDA</td><td>SDA</td><td>pino <b>33</b> do módulo (IO21): 6º de cima para baixo, à direita</td><td>azul</td></tr>
+  <tr><td>3,3 V</td><td>VCC ou VIN</td><td>a <b>aba larga</b> do regulador AMS1117 (peça preta de 3 pernas com uma aba grande); ou o pino 2 do módulo</td><td>vermelho</td></tr>
+  <tr><td>GND</td><td>GND</td><td>pino <b>38</b> do módulo (canto de cima, à direita), ou outro ponto grande que bipe com o pino G de um conector de servo</td><td>preto</td></tr>
+</table>
+<div class="tip"><b>Confira os dois pontos de força com o multímetro antes de soldar.</b> Com só o USB ligado e o multímetro
+em V⎓: ponta preta no pino G de um conector de servo, ponta vermelha na aba do AMS1117 → <b>3,3 V</b>. Desligue o USB e
+então solde.</div>
+
+<h3>Passo a passo</h3>
+<ol class="steps">
+  <li><b>Prepare 4 jumpers fêmea</b> nas cores da tabela, com ~15 cm. Corte uma das pontas, desencape <b>2–3 mm</b> e
+  estanhe. A ponta fêmea vai encaixar nos pinos da IMU.</li>
+  <li><b>Placa desligada</b> (sem USB, sem bateria), presa na terceira mão com o módulo para cima. Boa luz; o zoom da câmera
+  do celular serve de lupa.</li>
+  <li><b>Fluxo no pino 36</b>, uma gota mínima de estanho nele, e o fio deitado sobre o pino, chegando por fora do módulo.
+  Encoste o ferro 1–2 s, até o estanho envolver o fio. Solte e espere 3 s sem mexer.</li>
+  <li><b>Pino 33</b>, do mesmo jeito. Os pinos 34 e 35 ficam entre os dois: <b>nenhum fio ou estanho neles</b>.</li>
+  <li><b>3,3 V e GND</b>, nos pontos da tabela. A aba do AMS1117 é grande e pede mais calor (2–3 s).</li>
+  <li><b>Confira com o bipe</b>, sem nada ligado: cada fio bipa com o seu pino; SDA não bipa com SCL; 3,3 V não bipa com
+  GND; o fio SDA não bipa com o pino 34, e o SCL não bipa com o 35.</li>
+  <li><b>Alivie a tensão.</b> Uma gota de cola quente (ou fita kapton) prendendo os 4 fios na placa, a 1–2 cm das soldas.
+  Um puxão no fio, sem isso, arranca o pino do módulo.</li>
+  <li><b>Ligue na IMU</b>: VCC/VIN, GND, SDA, SCL. Se ela tiver um pino <b>CS</b>, ligue-o também no 3,3 V (com o CS em
+  0 V ela entra em modo SPI e some do I²C). O <b>SDO/SA0</b> pode ficar solto: o firmware procura a IMU nos dois
+  endereços possíveis. INT1 e INT2 ficam sem nada.</li>
+</ol>
+<p><b>O teste:</b> placa no USB, console aberto, aperte <b>EN</b>. A primeira linha deve dizer <b>BMI270</b> em vez de
+"IMU ausente", e a lista do I²C deve mostrar a IMU (0x68 ou 0x69) além do OLED (0x3C). Depois, <code>imu</code>
+algumas vezes, com a IMU parada e depois inclinada.</p>
+<div class="ok">✅ Parada na mesa, a gravidade lida dá ~9,8 m/s² no eixo que aponta para cima, perto de 0 nos outros dois,
+e o giroscópio fica perto de zero. Incline a IMU: os números mudam de eixo. A telinha OLED continua funcionando (ela
+divide os mesmos fios).</div>
+
+
+<!-- ======================================================================================================= 0.6 -->
+<h2><span class="n">0.6</span>As chaves dos pés</h2>
+<p>Cada pé tem duas chaves táteis, ligadas em paralelo: se qualquer uma for apertada, o pé "está no chão". 🤖 O
+firmware lê o pé esquerdo no <b>IO32</b> (pino 8 do módulo) e o direito no <b>IO33</b> (pino 9), com o resistor
+interno da ESP32 puxando para 3,3 V. A chave fecha o pino com o GND. É só informação: a marcha treinada não usa as
+chaves.</p>
+<p>Na fase 0, o teste é só na placa. A fiação de verdade dos pés (fio fino pela perna, canaleta da sola) é da fase 2.</p>
+<ol class="steps">
+  <li>Placa desligada. Solde um fio em cada pino, <b>8</b> e <b>9</b>, do lado <b>esquerdo</b> do módulo. Eles são
+  vizinhos: não deixe ponte entre os dois (não estraga nada, mas os dois pés passariam a ler igual). Para o GND, use o
+  mesmo ponto da IMU ou o pino 1 do módulo, com cuidado: o pino 2, ao lado, é o 3,3 V.</li>
+  <li>Termine os 3 fios num conector (jumpers fêmea servem), para os pés poderem ser desligados da placa na montagem.</li>
+  <li>Prenda os fios com cola quente, como na IMU, e confira com o bipe: 8 não bipa com 9, nem com o GND.</li>
+</ol>
+<p><b>O teste:</b> console aberto, <code>pes</code> → "E solto D solto". Encoste o fio do pino 8 no GND: com a medula
+parada, a mudança aparece sozinha no console ("pe esquerdo: apertado"). Faça o mesmo com o pino 9.</p>
+<div class="warn">⚠️ <b>Fio dos pés:</b> o fio comprado (22 AWG) é grosso para a canaleta da sola (2,5 × 1,5 mm). Para a
+fase 2 vai ser preciso um fio de silicone de <b>28–30 AWG</b> (uns 2 m). Para o teste da fase 0, qualquer fio serve.</div>
+<div class="ok">✅ Encostar o fio do pino 8 no GND muda o pé esquerdo no console; o do pino 9 muda o direito.</div>
+
+<!-- ======================================================================================================= fim -->
+<h2>Fim da fase 0</h2>
+<ul class="check">
+  <li>Chicote montado, os 5 testes de bipe certos, polaridade conferida contra a placa.</li>
+  <li>Medula gravada, console respondendo, "Cogu" aparece no nRF Connect.</li>
+  <li>Dez servos com etiqueta e ID (1–5, 11–15), cada um encontrado sozinho na busca.</li>
+  <li>Dez servos em 2048.</li>
+  <li>IMU soldada: ~9,8 m/s² no eixo de cima, giroscópio perto de zero.</li>
+  <li>Chaves dos pés mudam no console.</li>
+</ul>
+<p>Próximo: <b>fase 1</b>, o teste de montagem de uma junta (joelho) e a dúvida do garfo. Está no
+<code>PLANO.md</code> e nas etapas 1–4 do <code>Cogu_montagem.pdf</code>.</p>
+
+<h3>Créditos das fotos</h3>
+<p class="credits" id="credits">Fotos do Wikimedia Commons, usadas conforme a licença de cada uma (reduzidas, sem outras alterações). Deans T: .tirnado, CC BY-SA 3.0, <a href="https://commons.wikimedia.org/wiki/File:T-plug.jpg">Wikimedia Commons</a>; LiPo: Daniel van den Ouden, CC BY 2.0, <a href="https://commons.wikimedia.org/wiki/File:Lithium-polymer_battery_(3629206176).jpg">Wikimedia Commons</a>; plugues DC: Retired electrician, CC0, <a href="https://commons.wikimedia.org/wiki/File:5.5x2.1mm-to-screwterminal_adapters,_male_and_female_01.jpg">Wikimedia Commons</a>; fusíveis de lâmina: havarhen, CC BY-SA 3.0, <a href="https://commons.wikimedia.org/wiki/File:Electrical_fuses,_plug-in_type,_different_sizes.jpeg">Wikimedia Commons</a>; termo-retrátil: oomlout, CC BY-SA 2.0, <a href="https://commons.wikimedia.org/wiki/File:Heat-shrink_tubing.jpg">Wikimedia Commons</a>; multímetro: André Karwath aka Aka, CC BY-SA 2.5, <a href="https://commons.wikimedia.org/wiki/File:Digital_Multimeter_Aka.jpg">Wikimedia Commons</a>; ferro de solda: Retired electrician, CC0, <a href="https://commons.wikimedia.org/wiki/File:SH72_soldering_iron_with_pen_and_ruler_for_scale.jpg">Wikimedia Commons</a>; desencapador: Dmitry G, CC BY-SA 3.0, <a href="https://commons.wikimedia.org/wiki/File:Wire_stripper_amtech_B4285.JPG">Wikimedia Commons</a>; terceira mão: Lmartin iii, CC BY-SA 3.0, <a href="https://commons.wikimedia.org/wiki/File:Soldering_2.JPG">Wikimedia Commons</a>; jumpers: oomlout, CC BY-SA 2.0, <a href="https://commons.wikimedia.org/wiki/File:FF_Jumper_Wires.jpg">Wikimedia Commons</a>. Desenhos (XT30, chave KCD1, plugue DC, placa e módulo ESP32): Cogu, a partir do manual da Amass, do esquema da Waveshare e da folha de dados da Espressif.</p>
+</body>
+</html>
