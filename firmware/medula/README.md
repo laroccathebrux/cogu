@@ -11,7 +11,7 @@ de a placa existir.
 | `src/` | O núcleo, C++ portátil sem nada de Arduino: protocolo (`protocol`), a rede neural (`mlp`), a marcha v10, o levantar v8 e o sentar/deitar com roteiro (`controllers`), as regras da medula (`medula`), o filtro da IMU (`imu`). `sil.cpp` é a ponte para o Python (só no computador). |
 | `gen/` | Gerado por `tools/export.py` a partir dos checkpoints e das configurações do simulador: os pesos (`cogu_policies.h`) e cada constante e tabela (`cogu_params.h`). Não é editado à mão e não vai para o git. |
 | `test/` | Os testes nativos: os pacotes de exemplo do `protocol.py` byte a byte, toda corrupção de 1 byte recusada. |
-| `esp32/` | O projeto PlatformIO da placa: barramento dos servos STS3215, IMU de 6 eixos (MPU-6050), BLE (NimBLE), o laço de 50 Hz e um console serial para a bancada. Compila; ainda não rodou na placa. |
+| `esp32/` | O projeto PlatformIO da placa: barramento dos servos STS3215, IMU de 6 eixos (BMI270, ou MPU-6050 se for ela que responder), as chaves dos pés, BLE (NimBLE), o laço de 50 Hz e um console serial para a bancada. Roda na placa (28/11/2026, só no USB): ver "Console da bancada". |
 
 ```bash
 make -C firmware/medula                              # gera os headers, a biblioteca do simulador e roda os testes nativos
@@ -66,7 +66,7 @@ entregar à marcha.
 
 ## No ESP32
 
-`pio run` compila para a ESP32-WROOM-32 da placa (`esp32dev`, partição de 3 MB): **963 kB de flash (31 %) e 41 kB de
+`pio run` compila para a ESP32-WROOM-32 da placa (`esp32dev`, partição de 3 MB): **980 kB de flash (31 %) e 41 kB de
 RAM estática (13 %)**, com o BLE, as duas redes (320 kB de pesos, lidos direto da flash) e as tabelas. Sobra espaço
 para mais redes (a pose v2, movimentos novos).
 
@@ -79,14 +79,74 @@ O laço, a cada 20 ms: lê os 10 servos (posição e velocidade, um por vez no b
 gravidade pelo filtro, entrega os pacotes que chegaram pelo BLE, roda a medula e manda os alvos numa SYNC WRITE só;
 a telemetria sai por notificação BLE a 10 Hz. A tensão da bateria vem dos próprios servos (um por passo).
 
+## Console da bancada
+
+A placa no USB, 115200 baud: `pio device monitor` (de dentro de `esp32/`), ou qualquer terminal serial. Um comando por
+linha, terminado com Enter. Com a medula parada (o normal na bancada) todos funcionam; com ela rodando, os comandos
+que mexem nos servos pedem `t` antes.
+
+Ao ligar, a placa diz o que achou, por exemplo só com o USB:
+
+```
+Cogu medula: 0 de 10 servos, IMU ausente (nada respondeu em 0x68 nem 0x69), pes E solto D solto.
+  sem resposta: 1 2 3 4 5 11 12 13 14 15
+  I2C (SDA 21, SCL 22) responde em: 0x3C (OLED)
+```
+
+Faltar hardware não trava nada: o servo que não responde fica fora do laço (e é procurado de novo sozinho), sem IMU
+ela segue rodando, e o BLE anuncia "Cogu" do mesmo jeito. **Só com o USB os servos ficam sem força**: o barramento
+dos servos é alimentado só pelo plugue DC. Para os comandos de servo, a bateria tem de estar ligada.
+
+| Comando | O que faz | Exemplo |
+|---|---|---|
+| `ajuda` | lista os comandos | `ajuda` |
+| `s` | tempos do laço, quantos servos respondem, a IMU, os pés, a bateria | `s` |
+| `p` | posição crua dos 10 servos do `board.h` (para a calibração) | `p` |
+| `t` | liga/desliga a medula (torque nos 10). Só liga com os 10 servos e a IMU | `t` |
+| `busca` | procura servos em todos os IDs (0–253, ~0,5 s) e lista os que responderam | `busca` |
+| `id <atual> <novo>` | troca o ID de um servo e grava na EEPROM do servo | `id 1 4` |
+| `move <id> <pos> [vel]` | liga o torque do servo e leva-o à posição (0–4095, centro 2048); `vel` em passos/s, padrão 600, 0 = máxima | `move 4 2048` |
+| `le <id>` | posição, velocidade, carga, tensão, temperatura, torque e o byte de erro | `le 4` |
+| `torque <id\|todos> <on\|off>` | torque de um servo, ou dos 10 do `board.h`. `off` sempre funciona (e para a medula) | `torque 4 off` |
+| `imu` | acelerômetro (m/s²) e giroscópio (rad/s). Se a IMU faltava, procura de novo; se não achar, lista quem responde no I²C | `imu` |
+| `pes` | as chaves dos pés. Com a medula parada, cada mudança também aparece sozinha | `pes` |
+
+**Dar o ID 4 (joelho esquerdo) a um servo novo.** Todo STS3215 sai de fábrica com o ID 1. Ligue **só esse servo** na
+placa, com a bateria:
+
+```
+busca          -> 1 servo(s): 1
+id 1 4         -> ok: o servo 1 agora e o 4 (gravado na EEPROM)
+busca          -> 1 servo(s): 4
+move 4 2048    -> servo 4 -> 2048 (vel 600), torque ligado
+le 4           -> servo 4: pos 2048, ..., 7.9 V, 28 C, torque ligado, erro 0x00
+torque 4 off
+```
+
+O `id` destrava a EEPROM do servo (registro 55), escreve o ID (registro 5), trava de novo e confere: o ID novo tem de
+responder e o antigo não. Ele recusa se o ID novo já existe no barramento (dois servos ligados) e avisa se o ID não
+está na lista do `board.h` (perna esquerda 1–5, direita 11–15).
+
+A IMU é procurada em 0x68 e 0x69: se o registro 0x00 diz 0x24 é a BMI270 (o firmware carrega nela o arquivo de
+configuração da Bosch, 8 kB, a cada vez que liga), se o 0x75 diz que é da família MPU-6050 usa o driver antigo, e
+se nada responde é "IMU ausente". As chaves dos pés ficam nos pinos 32 (esquerdo) e 33 (direito), com pull-up interno:
+apertada = ligada ao GND. Por enquanto só aparecem no console; a marcha treinada não usa as chaves.
+
+**Ainda não testado no hardware** (28/11/2026, a placa só no USB): o `busca`, o `id`, o `move`, o `le` e o
+`torque` com um servo de verdade; a BMI270 (a carga da configuração e os eixos); as chaves dos pés. Sem nada
+ligado, todos falham com a mensagem certa, sem travar.
+
 ## Revisável (bancada)
 
 - Os pinos (servos em 18/19, I²C em 21/22), os IDs dos servos e a calibração de cada junta (`esp32/src/board.h`):
   o console serial (`p`) imprime as posições cruas para medir o zero e o sentido de cada uma.
-- A IMU: o MPU-6050 é um chute (o ADR-002 só diz "6 eixos"); a orientação dela no quadril (`IMU_TO_PELVIS`); o
-  ganho do filtro (2 /s).
+- A IMU: a BMI270 a ±4 g e ±1000 °/s, 100 Hz com o filtro normal (~40 Hz), como estava o MPU-6050; a orientação
+  dela no quadril (`IMU_TO_PELVIS`); o ganho do filtro (2 /s); o viés do giroscópio (ainda não é medido ao ligar).
+- As chaves dos pés nos pinos 32 e 33 (16 e 17 são o par reserva). A placa não tem conector livre: os fios dos pés e
+  os 4 da IMU são soldados nos pinos do módulo ESP32 (ver `hardware/wiring/README.md`).
 - O limiar de "parado" pelo giroscópio (0,3 rad/s) e "caído" só pela inclinação.
 - O torque fica desligado ao ligar a placa, até o primeiro comando do celular (ou `t` no console), e a marcha
-  começa de onde as pernas estão.
+  começa de onde as pernas estão. A medula só liga com os 10 servos e a IMU respondendo; o celular, sem isso, só vê o
+  bit de falha de servo na telemetria.
 - A falha de servo só é avisada (bit 3 da telemetria); desligar o torque nela fica para depois de ver as falhas reais.
 - O sentar e deitar continuam com o roteiro, sem a política pose v2 (como no simulador).

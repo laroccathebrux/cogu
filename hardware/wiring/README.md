@@ -129,7 +129,24 @@ Usar o fio mais grosso (22 AWG) nesses dois trechos e conferir a corrente no har
 - Altura do plugue 5264 encaixado acima da face traseira, e curva mínima do cabo (define A, B e C).
 - Posição exata dos soquetes na face traseira (a foto dá ±1–2 mm).
 - Comprimento dos cabos que vieram com os servos.
-- Pinos livres na placa Waveshare para os 2 GPIOs dos pés e o I²C da IMU.
+- ~~Pinos livres na placa Waveshare para os 2 GPIOs dos pés e o I²C da IMU.~~ Resolvido pelo esquema da Waveshare
+  (`Servo_Driver_with_ESP32.pdf`, 28/11): a placa **não tem conector de GPIO nem de I²C**. Só tem o plugue DC (vai
+  direto aos servos), os 2 conectores do barramento, o H1 (5 V, GND e a saída dos LEDs WS2812, que não é GPIO) e o
+  USB-C. Tudo o mais é soldado nos pinos do módulo ESP32-WROOM-32 (passo de 1,27 mm):
+
+  | Ligação | GPIO | Pino do módulo | Observação |
+  |---|---|---|---|
+  | Chave do pé esquerdo (as 2 em paralelo) → GND | IO32 | 8 (lado esquerdo) | pull-up interno; apertada = 0 |
+  | Chave do pé direito → GND | IO33 | 9 (lado esquerdo) | idem |
+  | IMU SDA | IO21 | 33 | o mesmo fio do OLED (pull-up de 4,7 kΩ na placa, R17) |
+  | IMU SCL | IO22 | 36 | idem (R16) |
+  | IMU 3,3 V | 3V3 | 2 | ou o lado de 3,3 V de R16/R17 |
+  | IMU GND | GND | 1, 15 ou 38 | |
+
+  IO32 e IO33 não têm papel no boot (não são pinos de strapping, nem da flash), têm pull-up interno e a placa não os
+  usa. Se ficarem difíceis de soldar, IO16 e IO17 (pinos 27 e 28) servem igual: muda só `FOOT_L`/`FOOT_R` em
+  `firmware/medula/esp32/src/board.h`. O firmware lê e imprime (`pes` no console); a IMU é achada sozinha em 0x68
+  ou 0x69 (`imu`).
 
 ## Como refazer as medições
 

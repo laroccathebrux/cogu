@@ -100,4 +100,32 @@ void Bus::torque(const uint8_t* ids, int count, bool on) {
   for (int i = 0; i < count; ++i) write(ids[i], TORQUE_ENABLE, &v, 1);
 }
 
+bool Bus::goal(uint8_t id, int16_t pos, uint16_t speed, uint8_t acc) {
+  // ACC (41), GOAL_POSITION (42-43), GOAL_TIME (44-45, unused), GOAL_SPEED (46-47)
+  const uint16_t v = to_sm(pos);
+  const uint8_t d[7] = {acc, static_cast<uint8_t>(v & 0xFF), static_cast<uint8_t>(v >> 8), 0, 0,
+                        static_cast<uint8_t>(speed & 0xFF), static_cast<uint8_t>(speed >> 8)};
+  return write(id, ACC, d, 7);
+}
+
+int Bus::scan(uint8_t* found, int max_found, uint8_t last) {
+  int n = 0;
+  for (int id = 0; id <= last && n < max_found; ++id)
+    if (ping(static_cast<uint8_t>(id))) found[n++] = static_cast<uint8_t>(id);
+  return n;
+}
+
+Bus::IdResult Bus::set_id(uint8_t from, uint8_t to) {
+  if (!ping(from)) return ID_NO_SERVO;
+  if (from == to) return ID_OK;
+  if (ping(to)) return ID_TAKEN;
+  const uint8_t unlock = 0, lock = 1;
+  if (!write(from, LOCK, &unlock, 1)) return ID_UNLOCK_FAILED;
+  write(from, ID, &to, 1);                    // the reply may come from either ID: the ping below is the check
+  delay(20);                                  // the EEPROM write
+  write(to, LOCK, &lock, 1);
+  delay(20);
+  return ping(to) && !ping(from) ? ID_OK : ID_NOT_VERIFIED;
+}
+
 }  // namespace sts
