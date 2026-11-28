@@ -11,7 +11,7 @@ de a placa existir.
 | `src/` | O núcleo, C++ portátil sem nada de Arduino: protocolo (`protocol`), a rede neural (`mlp`), a marcha v10, o levantar v8 e o sentar/deitar com roteiro (`controllers`), as regras da medula (`medula`), o filtro da IMU (`imu`). `sil.cpp` é a ponte para o Python (só no computador). |
 | `gen/` | Gerado por `tools/export.py` a partir dos checkpoints e das configurações do simulador: os pesos (`cogu_policies.h`) e cada constante e tabela (`cogu_params.h`). Não é editado à mão e não vai para o git. |
 | `test/` | Os testes nativos: os pacotes de exemplo do `protocol.py` byte a byte, toda corrupção de 1 byte recusada. |
-| `esp32/` | O projeto PlatformIO da placa: barramento dos servos STS3215, IMU de 6 eixos (BMI270, ou MPU-6050 se for ela que responder), as chaves dos pés, BLE (NimBLE), o laço de 50 Hz e um console serial para a bancada. Roda na placa (28/11/2026, só no USB): ver "Console da bancada". |
+| `esp32/` | O projeto PlatformIO da placa: barramento dos servos STS3215, IMU de 6 eixos (BMI270, ou MPU-6050 se for ela que responder), as chaves dos pés, BLE (NimBLE), o laço de 50 Hz, o OLED da placa e um console serial para a bancada. Roda na placa (28/11/2026, só no USB): ver "Console da bancada" e "O OLED da placa". |
 
 ```bash
 make -C firmware/medula                              # gera os headers, a biblioteca do simulador e roda os testes nativos
@@ -20,6 +20,7 @@ uv run python sim/brain/pet.py --test --medula c     # o cérebro inteiro em cim
 uv run python sim/brain/pet.py --test --medula robot # ... sentindo só o que o robô sente, com o filtro da IMU
 uv run mjpython sim/brain/conversation.py --brain elevenlabs --voz --medula c   # conversar com o firmware
 cd firmware/medula/esp32 && pio run                  # compilar para o ESP32 (uv tool install platformio)
+make -C firmware/medula screens                      # cada tela do OLED em texto, sem a placa
 ```
 
 ## Como o firmware é conferido
@@ -66,9 +67,9 @@ entregar à marcha.
 
 ## No ESP32
 
-`pio run` compila para a ESP32-WROOM-32 da placa (`esp32dev`, partição de 3 MB): **980 kB de flash (31 %) e 41 kB de
-RAM estática (13 %)**, com o BLE, as duas redes (320 kB de pesos, lidos direto da flash) e as tabelas. Sobra espaço
-para mais redes (a pose v2, movimentos novos).
+`pio run` compila para a ESP32-WROOM-32 da placa (`esp32dev`, partição de 3 MB): **997 kB de flash (32 %) e 43 kB de
+RAM estática (13 %)**, com o BLE, as duas redes (320 kB de pesos, lidos direto da flash), as tabelas e o OLED (U8g2 e
+4 fontes: ~17 kB de flash, ~1,5 kB de RAM). Sobra espaço para mais redes (a pose v2, movimentos novos).
 
 O tempo do laço na placa ainda não foi medido. No Mac a marcha leva 23 µs por passo; no ESP32 (240 MHz, os pesos
 vindo da flash por um cache de 32 kB) a conta dá alguns milissegundos dos 20 do passo. O console serial (`s`)
@@ -110,6 +111,11 @@ dos servos é alimentado só pelo plugue DC. Para os comandos de servo, a bateri
 | `torque <id\|todos> <on\|off>` | torque de um servo, ou dos 10 do `board.h`. `off` sempre funciona (e para a medula) | `torque 4 off` |
 | `imu` | acelerômetro (m/s²) e giroscópio (rad/s). Se a IMU faltava, procura de novo; se não achar, lista quem responde no I²C | `imu` |
 | `pes` | as chaves dos pés. Com a medula parada, cada mudança também aparece sozinha | `pes` |
+| `tela` | o quadro que o OLED mostra agora, em texto (128 × 32, `#` = aceso), e quantos pedaços faltam enviar | `tela` |
+
+O `s` também diz quanto o OLED custou no pior passo (desenho e pedaço). O "worst loop" é o pior passo **sem** comando
+do console: um comando que imprime ou varre o barramento leva o que leva, e o estouro que ele causa é contado à parte
+("overruns N (M com comando do console)").
 
 **Dar o ID 4 (joelho esquerdo) a um servo novo.** Todo STS3215 sai de fábrica com o ID 1. Ligue **só esse servo** na
 placa, com a bateria:
@@ -136,6 +142,100 @@ apertada = ligada ao GND. Por enquanto só aparecem no console; a marcha treinad
 `torque` com um servo de verdade; a BMI270 (a carga da configuração e os eixos); as chaves dos pés. Sem nada
 ligado, todos falham com a mensagem certa, sem travar.
 
+## O OLED da placa
+
+O display da placa é de 0,91", 128 × 32 pixels, controlador SSD1306 (o `M96-16-SSD1306` de 14 pinos do esquema), no
+I²C em 0x3C, o mesmo barramento da IMU. Ele mostra o estado da medula; o firmware desenha com as fontes da U8g2 num
+quadro de 512 bytes e manda o quadro ele mesmo (`esp32/src/screen.*` desenha, `esp32/src/oled.*` manda). As letras
+grandes têm 10 px (~1,8 mm), para ler a meio metro; as pequenas são detalhe para quem está na bancada. Sem acento: as
+fontes só têm ASCII.
+
+**Ao ligar** (1,5 s): a marca.
+
+```
++--------------------------------+
+|                                |
+|   cogu.                 medula |
+|                                |
++--------------------------------+
+```
+
+**A tela de estado**, o normal:
+
+```
++--------------------------------+
+| PARADA                    7.9V |  o estado da medula e a bateria
+| BLE conectado           IMU ok |  o celular e a IMU
+| E ##### D ##### 10/10  pe [][] |  os 10 servos e os pés
++--------------------------------+
+```
+
+- **Linha 1, o estado:** `PARADA` (medula desligada, sem torque: o normal na bancada), e com ela ligada `EM PE`,
+  `ANDANDO`, `SENTANDO`, `SENTADO`, `DEITANDO`, `DEITADO`, `LEVANTANDO` ou `CAIU` (levantando sozinha depois de
+  uma queda). **A bateria** vem de um servo; `--V` quando nenhum responde (só o USB). Abaixo de 7,0 V ela pisca
+  invertida (caixa acesa).
+- **Linha 2:** `BLE conectado` (o celular está ligado) ou `BLE anunciando` (esperando, com o nome "Cogu"); `IMU ok`
+  ou `IMU --`.
+- **Linha 3:** uma caixinha por servo, na ordem da cadeia de cada perna: `E` = esquerda, IDs 1–5 (guinada, rolagem,
+  arfagem, joelho, tornozelo), `D` = direita, 11–15. Cheia = responde, vazia = não responde, piscando = responde
+  com um erro no byte de status (tensão, temperatura, sobrecarga...). Depois quantos respondem e os dois pés
+  (cheio = chave apertada).
+
+**Os alertas**, só com a medula ligada, tomam a tela **invertida** (fundo aceso, para ver de longe). Enquanto durarem,
+alternam com a tela de estado: 3 s o alerta, 2 s o estado.
+
+```
++--------------------------------+   +--------------------------------+   +--------------------------------+
+| BATERIA!                       |   | FALHA SERVO                    |   | SEM COMANDO                    |
+| 6.7V: corte em 6.8V            |   | faltam: 2 13                   |   | celular mudo > 0.3 s           |
+| senta e nao levanta            |   | o celular e avisado            |   | parada no lugar                |
++--------------------------------+   +--------------------------------+   +--------------------------------+
+```
+
+A falha de servo diz quem falta (`faltam: 2 13`), ou o primeiro erro de status (`servo 4: sobrecarga`), ou
+`IMU parou`. O `SEM COMANDO` é o watchdog: aparece também quando a medula é ligada pelo `t` do console, sem celular.
+
+**Os comandos do console** mostram o resultado por 4 s (por cima de tudo, porque quem digitou está olhando):
+
+```
++--------------------------------+   +--------------------------------+   +--------------------------------+
+| BUSCA: 3                       |   | SERVO 4                        |   | ID 1 -> 4                      |
+| IDs 1 4 11                     |   | pos 2048  7.9V  28C            |   | ok, gravado                    |
+| procurou de 0 a 253            |   | carga -12.5% torque on         |   | na EEPROM do servo             |
++--------------------------------+   +--------------------------------+   +--------------------------------+
+```
+
+Também `MOVE 4`, `TORQUE 4 OFF`, `MEDULA LIGADA` / `MEDULA PARADA` / `NAO LIGA` (o `t`), `IMU BMI270` / `IMU AUSENTE`
+e `PES`; o `busca` mostra `BUSCA...` enquanto procura. `make -C firmware/medula screens` desenha cada tela no
+computador, pixel a pixel (`esp32/tools/screens.cpp`), e o `tela` do console imprime o quadro que a placa está
+mostrando.
+
+**Como o OLED fica fora do orçamento do laço.** Mandar o quadro inteiro de uma vez seguraria o I²C (e a IMU) por
+~12 ms a 400 kHz. Em vez disso:
+
+1. O OLED é a última coisa do passo, depois de ler os servos e a IMU, rodar a medula e escrever os alvos.
+2. Quatro vezes por segundo o firmware olha o estado e só redesenha se o que a tela mostra mudou (o texto, um pisca,
+   a vez do alerta). Desenhar custa ~1,3–1,5 ms de CPU (a U8g2 decodifica cada letra) e nada de barramento; olhar e
+   não redesenhar, ~0,3 ms.
+3. O quadro vai em 16 pedaços de 32 bytes (um quarto de cada uma das 4 páginas de 8 linhas), e só os pedaços que
+   diferem do que o painel já mostra. Cada pedaço leva ~1,2 ms no I²C; no máximo 2 por passo, e nenhum no passo que
+   desenhou. Uma tela parada não usa o barramento; uma tela nova inteira chega em ~0,2 s.
+4. Cada desenho e cada pedaço só começa se faltarem pelo menos 6 ms para o fim dos 20 ms do passo. Com a medula
+   pesada, o OLED espera (a tela atrasa); o laço não.
+5. Sem painel (ou se ele parar de responder 3 vezes seguidas) nada é mandado; ele é procurado de novo a cada 2 s.
+
+Medido na placa só com o USB (28/11/2026: sem servos, sem IMU, medula parada), `s` a cada 10 s, 50 Hz:
+
+| | antes do OLED | com o OLED |
+|---|---|---|
+| pior passo, tela parada | 2,14–2,17 ms | 2,41–2,44 ms |
+| pior passo, tela mudando | — | 4,32–4,59 ms |
+| estouros dos 20 ms (fora os comandos do console) | 0 | 0 |
+| custo do OLED no pior passo | — | 2,2 ms (2 pedaços); 2,5 ms no primeiro desenho |
+
+Os ~2 ms do pior passo "antes" são o ping de um servo que falta (procurado a cada 10 passos, 2 ms de timeout); o pior
+passo "com" é esse ping somado a 2 pedaços no mesmo passo. Com os 10 servos e a medula rodando ainda não foi medido.
+
 ## Revisável (bancada)
 
 - Os pinos (servos em 18/19, I²C em 21/22), os IDs dos servos e a calibração de cada junta (`esp32/src/board.h`):
@@ -150,3 +250,6 @@ ligado, todos falham com a mensagem certa, sem travar.
   bit de falha de servo na telemetria.
 - A falha de servo só é avisada (bit 3 da telemetria); desligar o torque nela fica para depois de ver as falhas reais.
 - O sentar e deitar continuam com o roteiro, sem a política pose v2 (como no simulador).
+- O OLED: a orientação (`OLED_FLIP` no `board.h`, se a imagem ficar de cabeça para baixo onde a placa for montada),
+  as palavras e o tamanho das letras, os alertas alternando com o estado (3 s / 2 s), 4 s para o resultado de um
+  comando, 6 ms de folga mínima e 2 pedaços por passo.

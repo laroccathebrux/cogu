@@ -2,6 +2,7 @@
 # simulator loads (sim/brain/medula_c.py). The ESP32 build is esp32/ (PlatformIO).
 #     make -C firmware/medula            # headers + library + tests
 #     make -C firmware/medula test
+#     make -C firmware/medula screens    # every OLED screen as text (U8g2 from esp32/'s PlatformIO libraries)
 
 # relative paths: make cannot handle the spaces in the repo path
 ROOT := ../..
@@ -34,4 +35,16 @@ test: $(OUT)/test_native
 
 lib: $(LIB)
 
-.PHONY: all test lib
+U8G2 := esp32/.pio/libdeps/waveshare_servo_driver/U8g2/src
+
+$(OUT)/screens: esp32/tools/screens.cpp esp32/src/screen.cpp esp32/src/screen.h
+	@test -d $(U8G2) || (cd esp32 && pio pkg install)
+	@mkdir -p $(OUT)/u8g2
+	cd $(OUT)/u8g2 && $(CC) -O1 -w -c ../../../firmware/medula/$(U8G2)/clib/*.c
+	$(CXX) -O1 -std=c++17 -Wall -Isrc -Iesp32/src -I$(U8G2) -o $@ esp32/tools/screens.cpp esp32/src/screen.cpp \
+		$(OUT)/u8g2/*.o
+
+screens: $(OUT)/screens
+	$(OUT)/screens
+
+.PHONY: all test lib screens

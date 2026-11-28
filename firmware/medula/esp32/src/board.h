@@ -18,6 +18,10 @@ constexpr uint32_t SERVO_BAUD = 1000000;
 // I2C: SDA IO21, SCL IO22, shared with the OLED (SSD1306 at 0x3C). The IMU answers at 0x68 or 0x69.
 constexpr int I2C_SDA = 21, I2C_SCL = 22;
 
+// The OLED: 0.91", 128x32, SSD1306 (the schematic's 14-pin M96-16-SSD1306). true turns the picture 180 degrees, if
+// it reads upside down where the board is mounted.
+constexpr bool OLED_FLIP = false;
+
 // The foot switches, the two of each foot in parallel, to GND; the pin has the ESP32's internal pull-up (pressed =
 // LOW). IO32 and IO33: no boot role (not strapping pins, not flash or PSRAM), internal pull-up, not used by the board;
 // module pins 8 and 9, side by side. IO16/IO17 (module pins 27 and 28) are the spare pair if those are awkward to
