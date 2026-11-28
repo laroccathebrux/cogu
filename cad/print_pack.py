@@ -24,7 +24,9 @@ PLATES = [
     ("0_testes", "Testes de encaixe (antes de tudo)", [
         ("test_prints/fit_test.stl", 1, "pinos e furos com 0,1 / 0,2 / 0,3 / 0,4 mm de folga (entalhes = décimos)",
          "plana", "não"),
-        ("test_prints/bearing_test.stl", 1, "assento do 688ZZ e o pino do back hub", "plana", "não"),
+        ("test_prints/bearing_test.stl", 1, "assento do 688ZZ e o pino do back hub (com nervuras)", "plana", "não"),
+        ("test_prints/servo_interface_test.stl", 1, "pedaço de paddle do horn + um back hub + anel com o assento do "
+         "688ZZ, como no garfo", "como sai do arquivo", "não; 100 % de preenchimento"),
         ("test_prints/insert_test.stl", 1, "4 furos de inserto M3, para acertar a temperatura do ferro", "plana",
          "não"),
         ("test_prints/servo_fit_test.stl", 1, "o alojamento do servo das pernas, com a janela dos conectores",
@@ -48,9 +50,10 @@ PLATES = [
         ("foot_L.stl", 1, "pé esquerdo", "sola na mesa", "não; brim de 5 mm (os sulcos dos O-rings ficam embaixo)"),
         ("foot_R.stl", 1, "pé direito", "idem", "idem"),
         ("pelvis_R.stl", 1, "pelve (serve para os dois lados)", "face plana na mesa, ressaltos para cima", "não"),
-        ("back_hub_R.stl", 6, "back hub: pitch, joelho e tornozelo, 3 por perna", "disco na mesa, pino para cima",
-         "não; 100 % de preenchimento"),
-        ("back_hub_roll_R.stl", 2, "back hub do roll (placa de 10 mm), 1 por perna", "idem", "idem"),
+        ("back_hub_R.stl", 6, "back hub: pitch, joelho e tornozelo, 3 por perna; 4× M3 × 4 cabeça panela",
+         "disco na mesa, pino para cima", "não; 100 % de preenchimento"),
+        ("back_hub_roll_R.stl", 2, "back hub do roll (placa de 10 mm), 1 por perna; 4× M3 × 6 do kit do servo",
+         "idem", "idem"),
     ]),
     ("4_tambor_berco", "Tambor e berço do celular", [
         ("hip_cover_R.stl", 1, "tambor: passadores do velcro da bateria, furos dos fios dela, placa da IMU, janelas dos yaw",
@@ -146,6 +149,17 @@ impressão. Se o CAD mudar: `uv run python -m cad.export --no-step && uv run pyt
 4. `servo_fit_test`: o STS3215 desliza para dentro sem forçar, o disco de trás assenta no furo, os 4 furos M2
    batem com os do servo e **os dois plugues do barramento entram pela janela**. Meça também quanto o plugue
    encaixado sobe acima da face do servo (o CAD supõe ~8 mm de plugue e ~11 mm com a curva do fio).
+5. `servo_interface_test` (28/11), **antes de reimprimir as pernas e os hubs**, com um servo na mão:
+   - **pedaço de paddle** (o disco de 3 mm): parafuso central do horn no lugar; o pedaço assenta plano no horn, sem
+     tocar na cabeça do parafuso central (furo de Ø8), e os 4 M3 × 6 do kit passam livres e apertam. A ponta não
+     pode passar do horn.
+   - **back hub**: no disco de trás, com 4× M3 × 4: assenta plano sobre o ressalto do disco, as cabeças ficam rentes
+     ou abaixo da face do hub e o hub não balança. Se quiser usar o parafuso central no disco, confira se ele cabe no
+     rebaixo (cabeça + arruela até Ø6,5 × 2,0 acima do ressalto).
+   - **anel**: prense o 688ZZ no anel e depois no pino do hub. O pino tem 3 nervuras (Ø8,2 nas cristas, núcleo
+     Ø7,9): o rolamento entra com uma leve pressão do polegar e o anel de dentro **não gira no pino**.
+   Se algo não bater, não reimprima nada: as medidas vão para `cad/parameters.py` (`stub_rib_diameter`,
+   `HORN_CENTRE_HOLE_D`, `BACK_DISC_*`, `HubScrew`).
 
 Se algo não bater, não imprima as pernas: as medidas vão para `cad/parameters.py` e o pacote sai de novo.
 
@@ -153,6 +167,42 @@ Se algo não bater, não imprima as pernas: as medidas vão para `cad/parameters
 {tables}
 
 Total das mesas 1–4: cerca de **{total:.0f} g**. A bolha (mesa 5) pode esperar: o robô anda sem ela.
+
+## Parafusos do horn e dos back hubs (28/11)
+
+O horn e o disco de trás do STS3215 são de alumínio, com **4 furos roscados M3** (não M2) num círculo de 14 mm;
+o horn tem 2,5 mm de rosca e o disco de trás só 2,1 mm. O parafuso central do horn fica com a cabeça para fora, e o
+disco de trás tem um ressalto de Ø9 × 1 mm virado para fora: as peças que encostam neles têm rebaixos no centro.
+
+- **Horn (coxa, canela, pé e a frente do elo do roll)**: 4× **M3 × 6 do kit**, de fora para dentro, cabeça do lado
+  de fora da placa de 3 mm (3 + 2,5 = 5,5 mm de rosca: a ponta fica rente ao horn). Furos Ø3,4 e um furo de Ø8 no
+  centro para a cabeça do parafuso central do horn (e para a chave alcançá-lo).
+- **Horn do yaw (elo do yaw)**: 4× M3 × 6 do kit, **por baixo, de dentro do alojamento do roll ainda vazio**: as
+  cabeças ficam em rebaixos de Ø6 dentro da placa, e uma chave Phillips comprida (≥ 60 mm) entra pelos 4 furos de
+  Ø5 no fundo do alojamento. Ou seja, o elo do yaw vai no horn do yaw **antes** do servo do roll entrar no elo
+  (o guia de montagem ainda mostra a ordem antiga). Rebaixo de Ø7 × 3 no centro para o parafuso central do horn.
+- **Back hubs do pitch, joelho e tornozelo** (`back_hub_R`, placa de 4 mm): **4× M3 × 4 de cabeça panela ou
+  abaulada** (ISO 7045, ISO 7380 ou DIN 7985; cabeça até Ø5,7 × 2,2 mm; **não** use Allen cilíndrico, a cabeça de
+  3 mm fica para fora). São 24 parafusos para comprar. O M3 × 6 do kit (rosca 5,5 mm) passaria 1,7 mm do disco e
+  rasparia na tampa do servo.
+- **Back hub do roll** (`back_hub_roll_R`, placa de 10 mm): **4× M3 × 6 do kit do servo** (cabeça Ø5,0 × 2,3), no
+  fundo de um rebaixo de 6,7 mm.
+- Nos hubs, furos Ø3,4 e rebaixos Ø6,0 (Ø5,6 no do roll) abertos para a borda (a borda não tem espaço para uma
+  parede em volta); no centro da face que encosta no disco, um rebaixo de Ø9,6 × 1,3 para o ressalto do disco.
+- **Parafuso central do horn** (o do saquinho): **sempre**, nos 10 servos. No yaw é obrigatório: a perna
+  inteira fica pendurada nele.
+- **Parafuso central do disco de trás**: **opcional**; cada saquinho tem um só parafuso central, e ele vai no
+  horn. Sem ele o disco não escapa do eixo: fica parafusado no hub, cujo pino está prensado no rolamento, e o
+  rolamento encosta no ressalto do paddle (folga máxima 0,8 mm, se a prensagem escorregar). Se quiser pôr um, os
+  hubs têm um rebaixo de Ø7 no centro: cabeça + arruela até Ø6,5 × 2,0 acima do ressalto nos hubs de 4 mm, e até
+  Ø6,5 × 3,3 no hub do roll. O de arruela que veio no disco provavelmente não cabe no de 4 mm.
+- Os hubs saem agora **com o disco na mesa e o pino para cima** (o arquivo antigo vinha virado, com o pino na mesa
+  e a placa em balanço). O pino tem 3 nervuras de prensagem em pé, que saem bem nessa posição.
+- O pino entra no rolamento com uma leve pressão (3 nervuras). Na junta, empurre o garfo contra o servo com os
+  dedos, alinhado, até o rolamento encostar; não martele.
+- **O que mudou em 28/11** (reimprimir): `back_hub_R` ×6, `back_hub_roll_R` ×2, `thigh_L/R`, `shin_L/R`,
+  `foot_L/R`, `hip_roll_link_L/R` e `hip_yaw_link_L/R`; na mesa 0, `bearing_test` e o novo `servo_interface_test`.
+  Pelve, tambor, berço, bolha, `fit_test`, `insert_test` e `servo_fit_test` não mudaram.
 
 ## Configuração (bico 0,4)
 

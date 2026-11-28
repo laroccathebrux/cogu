@@ -99,6 +99,60 @@ M2_CLEARANCE_HOLE = 2.4
 M2_HEAD_DIAMETER = 3.8
 M2_HEAD_HEIGHT = 1.6
 
+# Back-disc screws (2026-11-28). The STS3215's back (idler) disc is aluminium with 4 × M3 THREADED through-holes on
+# PCD 14 in a 2.1 mm flange (Feetech STS3215 spec A/0, p. 7 "4-M3"); the back hub is bolted to it with M3 machine
+# screws, not M2 self-tapping ones. The bag's M3 screw, measured with a caliper (2026-11-28): thread Ø2.9, head
+# Ø5.0 × 2.3, shank 5.5 (sold as M3 × 6). Behind the flange is the servo's back cover, which turns relative to the
+# disc, so the screw tip may pass the flange by a hair only: the material under the head is
+# shank − flange − BACK_DISC_SCREW_TIP, which also gives the full 2.1 mm of thread.
+BACK_DISC_THREAD_DEPTH = 2.1    # M3 thread through the back disc's flange (datasheet; the CAD disc is 2.2)
+BACK_DISC_SCREW_TIP = 0.1       # how far the screw tip may pass the flange, towards the servo's back cover
+M3_HUB_CLEARANCE_HOLE = M3_CLEARANCE_HOLE   # 3.4: the 2.9 thread passes free in PETG
+# The disc's Ø9 boss (1.0 mm, spec p. 7) faces OUT, towards the hub (photo 2026-11-28), and every hub has a pocket
+# for it. The disc's own centre screw (spec p. 6: "PA3.0X5" self-tapping into the Ø6 idler shaft; on the user's
+# servos a Phillips head on a washer, ~Ø5.5 head on a ~Ø6.5 washer estimated from the photo, height NOT measured)
+# is OPTIONAL: each servo's bag has one centre screw and it goes on the HORN. Without it the disc still can't leave
+# its shaft: the hub is bolted to it, the hub's stub is pressed into the 688ZZ, and the bearing's outer ring sits
+# against the paddle's 1 mm lip (at most FORK_CLEARANCE of travel, if the press slips). With it, the head goes in
+# a second, narrower pocket under the boss pocket, as deep as the plate allows (1 mm left over the stub's root,
+# which backs it): the 4 mm hubs take a head + washer up to Ø6.5 × 2.0 above the boss (a low head; the kit's
+# washer screw probably does not fit), the 10 mm roll hub up to Ø6.9 × 3.0.
+BACK_DISC_BOSS_POCKET_D = 9.6           # boss Ø9 + 0.6
+BACK_DISC_BOSS_POCKET_DEPTH = 1.3       # boss 1.0 + 0.3
+BACK_DISC_SCREW_POCKET_D = 7.0          # head/washer pocket (keeps ≥ 0.4 mm to the M3 counterbores)
+BACK_DISC_SCREW_POCKET_MAX_DEPTH = 3.0  # below the boss pocket, where the plate allows
+BACK_DISC_SCREW_POCKET_FLOOR = 1.0      # plastic left between that pocket and the stub's root
+
+
+@dataclass(frozen=True)
+class HubScrew:
+    name: str
+    shank: float                # under the head
+    head_diameter: float        # largest head allowed
+    head_height: float          # tallest head allowed
+    counterbore: float          # printed counterbore Ø (head + ~0.6; FDM small holes come out tight)
+
+    @property
+    def under_head(self) -> float:
+        """Hub material between the head and the back disc, so the tip stops BACK_DISC_SCREW_TIP past the flange."""
+        return self.shank - BACK_DISC_THREAD_DEPTH - BACK_DISC_SCREW_TIP
+
+
+# Horn side: the aluminium horn has the same 4 × M3 on PCD 14 in a 2.5 mm flange (spec p. 7) and is held on the
+# 25T spline by an M3 × 6 centre screw (spec p. 6) whose head stands on the horn's outer face. The bag's M3 × 6 goes
+# through the 3 mm horn plate (HORN_PLATE_THICKNESS) with its head outside: 5.5 = 3.0 + 2.5, the tip ends flush with
+# the flange. Every horn plate has a centre hole that clears that head (and lets a driver reach it).
+HORN_THREAD_DEPTH = 2.5
+HORN_CENTRE_HOLE_D = 8.0
+HORN_CENTRE_POCKET_DEPTH = 3.0   # where the plate is thicker (yaw link): head 2.3 + 0.7
+# The bag's own screw: shank 5.5 needs 3.3 mm under the head, more than the 4 mm hub plate can give below a
+# counterbore. It fits the roll hub (10 mm plate). The pitch/knee/ankle hubs take a bought M3 × 4 pan or button head
+# (ISO 7045 / ISO 7380 / DIN 7985: head ≤ Ø5.7 × 2.2; not a socket cap, 3 mm tall): 1.8 mm under the head.
+HUB_SCREW_FEETECH = HubScrew("M3 × 6 do saquinho do servo (cabeça Ø5,0 × 2,3)", shank=5.5, head_diameter=5.0,
+                             head_height=2.3, counterbore=5.6)
+HUB_SCREW_M3X4 = HubScrew("M3 × 4 cabeça panela ou abaulada (Ø ≤ 5,7, altura ≤ 2,2)", shank=4.0, head_diameter=5.7,
+                          head_height=2.2, counterbore=6.0)
+
 # ---------------------------------------------------------------------------
 # Bearing 688ZZ (§3) — on the side opposite the servo horn
 # ---------------------------------------------------------------------------
@@ -109,7 +163,15 @@ class Bearing:
     inner_diameter: float = 8.0
     width: float = 5.0
     seat_diameter: float = 16.0 + CLEARANCE_TIGHT   # printed pocket
-    stub_diameter: float = 8.0 - 0.15               # printed stub inside the bore
+    # Printed stub inside the 8 mm bore: a light press, so the inner ring turns with the hub and nothing spins on
+    # the plastic. The plain Ø(8 − 0.15) stub slid in freely (user's test fit, 2026-11-28); now a Ø7.9 core with
+    # 3 axial crush ribs that reach Ø8.2 and get shaved by the steel ring as it goes on (they forgive the printer's
+    # ±0.1 better than a plain Ø8.1 cylinder, and press without splitting the layers). 45° lead-in at the tip.
+    stub_core_diameter: float = 7.9
+    stub_rib_diameter: float = 8.2                  # over the rib crests (0.2 interference on the bore)
+    stub_ribs: int = 3
+    stub_rib_radius: float = 0.5                    # each rib is a Ø1 round, ~0.7 mm wide where it meets the core
+    stub_chamfer: float = 0.6                       # lead-in at the tip, on the rib crests (0.45 on the core)
 
 
 BEARING_688 = Bearing()
@@ -144,8 +206,8 @@ class ServoSTS3215:
     horn_hub_height: float = 2.2        # case face -> underside of the horn disc
     horn_disc_diameter: float = 19.2
     horn_disc_thickness: float = 2.5
-    horn_hole_pcd: float = 14.0         # 4 holes at 0/90/180/270°
-    horn_hole_diameter: float = 2.5     # clearance for the M2 horn screws
+    horn_hole_pcd: float = 14.0         # 4 holes at 0/90/180/270° (M3 threads in the horn and the back disc)
+    horn_hole_diameter: float = 2.5     # Ø of the horn's tapped M3 holes as modelled (servo model only)
     horn_top_height: float = 4.7        # case face -> top of horn disc (2.2 + 2.5)
     # back side (−Y): idler disc with the same 4-hole pattern
     back_boss_height: float = 1.55      # case face -> mounting bosses on the back cover
@@ -207,10 +269,10 @@ SERVO = ServoSTS3215()
 #     other, straddling the servo of the PROXIMAL joint (housed in the part above).
 # ---------------------------------------------------------------------------
 LINK_WALL = 2.4                 # wall around the servo pocket
-HORN_PLATE_THICKNESS = 3.0      # plate screwed to the servo horn (M2 self-tapping)
+HORN_PLATE_THICKNESS = 3.0      # plate screwed to the servo horn (the bag's M3 × 6, heads outside)
 BEARING_PLATE_THICKNESS = 6.0   # plate holding the 688ZZ (5 mm) + 1 mm lip
-BACK_HUB_PLATE_THICKNESS = 4.0  # printed hub bolted to the back disc (M2 heads counterbored 2 mm)
-BACK_HUB_STUB_LENGTH = 5.0      # Ø(8 − 0.15) stub that enters the bearing
+BACK_HUB_PLATE_THICKNESS = 4.0  # printed hub bolted to the back disc (M3 × 4 heads counterbored 2.2 mm)
+BACK_HUB_STUB_LENGTH = 5.0      # ribbed stub that presses into the bearing (BEARING_688.stub_*)
 FORK_CLEARANCE = 0.8            # gap between fork plates and servo discs
 # The STS3215's two bus sockets are on its BACK face, ~14 mm from the shaft (hardware/wiring). At the hip roll
 # the U's rear paddle covers them over the whole range (8.6 mm from the case face), so that paddle sits this much

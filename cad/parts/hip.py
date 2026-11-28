@@ -28,6 +28,8 @@ PELVIS_THICKNESS = 6.0
 PELVIS_RECESS_R = 11.3                                   # recess for the yaw paddle, keeps the heads clear
 PELVIS_RECESS_CEILING = -3.9                             # 0.8 mm above the paddle top (−4.7)
 YAW_PLATE_Z0, YAW_PLATE_Z1 = -11.5, -8.5                 # plate under the paddle, below the screw heads
+YAW_DRIVER_ACCESS_D = 5.0                                # driver holes in the far wall of the roll housing
+YAW_CENTRE_POCKET_D = 7.0                                # yaw horn's centre screw head (Ø5 pan)
 ROLL_AXIS_X = -K.HOUSING_Y0 / 2                          # 16.5: roll servo horn face, housing centred under the yaw axis
 ROLL_AXIS_Z = YAW_PLATE_Z0 - (-K.HOUSING_Z_BOTTOM)       # -24.31: housing top flush with the plate
 ROLL_LINK_BEAM_TOP = -((K.HOUSING_X_HALF ** 2 + K.HOUSING_Z_TOP ** 2) ** 0.5 + 1.0)   # -41.7
@@ -132,11 +134,27 @@ def build_yaw_link() -> CoguPart:
     housing = to_yaw(housing)
     cutters = to_yaw(cutters)
     solid = pad + plate + housing
-    # 4 × M2 holes through the paddle into the yaw horn (vertical)
+    # 4 × M3 holes up through housing wall + plate + paddle into the yaw horn (vertical), for the bag's M3 × 6 from
+    # below. Under the plate is the roll servo's pocket (its ceiling 2.4 mm below the plate), so each hole is
+    # counterbored up from the pocket to 3.0 mm under the horn face (tip flush with the horn's 2.5 mm flange) and the
+    # head sits inside the plate, clear of the roll servo. The screws go in with the pocket still EMPTY: a long
+    # Phillips reaches them through 4 access holes in the housing's far wall.
     r = S.horn_hole_pcd / 2
+    horn_face = -K.HORN_PLATE_Y0
+    seat_z = horn_face - (P.HUB_SCREW_FEETECH.shank - P.HORN_THREAD_DEPTH)
+    bb = housing.bounding_box()
+    pocket_ceiling = YAW_PLATE_Z0 - P.LINK_WALL
     for dx, dy in ((r, 0), (-r, 0), (0, r), (0, -r)):
-        cutters = cutters + Cylinder(P.M2_CLEARANCE_HOLE / 2, 12, align=(Align.CENTER, Align.CENTER, Align.CENTER)).moved(
-            Location((dx, dy, (-K.HORN_PLATE_Y0 + YAW_PLATE_Z1) / 2)))
+        hole = Cylinder(P.M3_HUB_CLEARANCE_HOLE / 2, 14, align=(Align.CENTER, Align.CENTER, Align.CENTER)).moved(
+            Location((dx, dy, (horn_face + YAW_PLATE_Z1) / 2)))
+        cbore = Cylinder(P.HUB_SCREW_FEETECH.counterbore / 2, seat_z - pocket_ceiling + 1.0,
+                         align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((dx, dy, seat_z)))
+        access = Cylinder(YAW_DRIVER_ACCESS_D / 2, 3 * P.LINK_WALL, align=(Align.CENTER, Align.CENTER, Align.CENTER)
+                          ).moved(Location((dx, dy, bb.min.Z)))
+        cutters = cutters + hole + cbore + access
+    # pocket in the paddle's top for the head of the yaw horn's centre screw (Ø7 keeps 0.5 mm to the counterbores)
+    cutters = cutters + Cylinder(YAW_CENTRE_POCKET_D / 2, P.HORN_CENTRE_POCKET_DEPTH + 0.5,
+                                 align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((0, 0, horn_face + 0.5)))
     solid = solid - cutters
     servo_com = Vector(roll_axis_x + S.y_back_face / 2, 0, ROLL_AXIS_Z - (S.x_min + S.x_max) / 2)
     return CoguPart(

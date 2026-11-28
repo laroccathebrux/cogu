@@ -88,13 +88,16 @@ def paddle(y0: float, y1: float, z_from: float, z_axis: float, radius: float = K
 
 
 def horn_paddle_cutters(y0: float, y1: float, z_axis: float) -> Part:
-    """4 × M2 clearance holes (PCD 14) through a horn paddle."""
-    out = None
+    """4 × M3 clearance holes (PCD 14) through a horn paddle for the bag's M3 × 6 (heads outside), plus a centre hole
+    that clears the head of the horn's centre screw."""
+    assert abs((y1 - y0) + P.HORN_THREAD_DEPTH - P.HUB_SCREW_FEETECH.shank) < 0.3, "M3 x 6 no longer fits the plate"
     r = S.horn_hole_pcd / 2
+    out = Cylinder(P.HORN_CENTRE_HOLE_D / 2, (y1 - y0) + 2, align=(Align.CENTER, Align.CENTER, Align.CENTER)).rotate(
+        Axis.X, 90).moved(Location((0, (y0 + y1) / 2, z_axis)))
     for dx, dz in ((r, 0), (-r, 0), (0, r), (0, -r)):
-        c = Cylinder(P.M2_CLEARANCE_HOLE / 2, (y1 - y0) + 2, align=(Align.CENTER, Align.CENTER, Align.CENTER))
+        c = Cylinder(P.M3_HUB_CLEARANCE_HOLE / 2, (y1 - y0) + 2, align=(Align.CENTER, Align.CENTER, Align.CENTER))
         c = c.rotate(Axis.X, 90).moved(Location((dx, (y0 + y1) / 2, z_axis + dz)))
-        out = c if out is None else out + c
+        out = out + c
     return out
 
 
