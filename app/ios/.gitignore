@@ -1,0 +1,14 @@
+# Xcode: build artefacts and per-user state
+DerivedData/
+build/
+*.xcresult
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+.swiftpm/
+.build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+.DS_Store

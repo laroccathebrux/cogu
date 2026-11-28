@@ -1,0 +1,579 @@
+{
+  "generated_by": "app/ios/tools/export_fixtures.py from sim/brain/protocol.py; do not edit by hand",
+  "command_size": 14,
+  "telemetry_size": 20,
+  "crc_check": {
+    "ascii": "123456789",
+    "crc": 10673
+  },
+  "examples": [
+    {
+      "label": "walk 0.2 m/s, turn left 0.5 rad/s",
+      "kind": "command",
+      "reference": true,
+      "fields": {
+        "seq": 7,
+        "vx": 0.2,
+        "vy": 0.0,
+        "wz": 0.5,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      },
+      "hex": "11 07 c8 00 00 00 f4 01 00 00 00 00 48 78",
+      "decoded": {
+        "seq": 7,
+        "vx": 0.2,
+        "vy": 0.0,
+        "wz": 0.5,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      }
+    },
+    {
+      "label": "stop",
+      "kind": "command",
+      "reference": true,
+      "fields": {
+        "seq": 8,
+        "vx": 0.0,
+        "vy": 0.0,
+        "wz": 0.0,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 1
+      },
+      "hex": "11 08 00 00 00 00 00 00 00 00 01 00 63 21",
+      "decoded": {
+        "seq": 8,
+        "vx": 0.0,
+        "vy": 0.0,
+        "wz": 0.0,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 1
+      }
+    },
+    {
+      "label": "sit (request 3)",
+      "kind": "command",
+      "reference": true,
+      "fields": {
+        "seq": 200,
+        "vx": 0.0,
+        "vy": 0.0,
+        "wz": 0.0,
+        "posture": 1,
+        "posture_id": 3,
+        "stop": 0
+      },
+      "hex": "11 c8 00 00 00 00 00 00 01 03 00 00 c9 f0",
+      "decoded": {
+        "seq": 200,
+        "vx": 0.0,
+        "vy": 0.0,
+        "wz": 0.0,
+        "posture": 1,
+        "posture_id": 3,
+        "stop": 0
+      }
+    },
+    {
+      "label": "walking, all fine",
+      "kind": "telemetry",
+      "reference": true,
+      "fields": {
+        "seq": 42,
+        "ack": 7,
+        "state": 0,
+        "posture_id": 0,
+        "flags": 0,
+        "battery": 7.85,
+        "roll": 1.5,
+        "pitch": -3.25,
+        "vx": 0.2,
+        "wz": 0.5,
+        "falls": 0
+      },
+      "hex": "12 2a 07 00 00 00 aa 1e 96 00 bb fe c8 00 f4 01 00 00 5b c8",
+      "decoded": {
+        "seq": 42,
+        "ack": 7,
+        "state": 0,
+        "posture_id": 0,
+        "flags": 0,
+        "battery": 7.85,
+        "roll": 1.5,
+        "pitch": -3.25,
+        "vx": 0.2,
+        "wz": 0.5,
+        "falls": 0
+      }
+    },
+    {
+      "label": "lying, watchdog, low battery, 2 falls",
+      "kind": "telemetry",
+      "reference": true,
+      "fields": {
+        "seq": 255,
+        "ack": 200,
+        "state": 4,
+        "posture_id": 3,
+        "flags": 3,
+        "battery": 6.95,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "vx": 0.0,
+        "wz": 0.0,
+        "falls": 2
+      },
+      "hex": "12 ff c8 04 03 03 26 1b 00 00 00 00 00 00 00 00 02 00 7b d8",
+      "decoded": {
+        "seq": 255,
+        "ack": 200,
+        "state": 4,
+        "posture_id": 3,
+        "flags": 3,
+        "battery": 6.95,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "vx": 0.0,
+        "wz": 0.0,
+        "falls": 2
+      }
+    },
+    {
+      "label": "back and turn right",
+      "kind": "command",
+      "reference": false,
+      "fields": {
+        "seq": 0,
+        "vx": -0.1,
+        "vy": -0.05,
+        "wz": -1.0,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      },
+      "hex": "11 00 9c ff ce ff 18 fc 00 00 00 00 b7 38",
+      "decoded": {
+        "seq": 0,
+        "vx": -0.1,
+        "vy": -0.05,
+        "wz": -1.0,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      }
+    },
+    {
+      "label": "rounding (-0.1234 m/s -> -123 mm/s)",
+      "kind": "command",
+      "reference": false,
+      "fields": {
+        "seq": 1,
+        "vx": -0.1234,
+        "vy": 0.05,
+        "wz": -1.0,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      },
+      "hex": "11 01 85 ff 32 00 18 fc 00 00 00 00 2d a8",
+      "decoded": {
+        "seq": 1,
+        "vx": -0.123,
+        "vy": 0.05,
+        "wz": -1.0,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      }
+    },
+    {
+      "label": "half-way values round to even",
+      "kind": "command",
+      "reference": false,
+      "fields": {
+        "seq": 2,
+        "vx": 0.0005,
+        "vy": 0.0015,
+        "wz": -0.0025,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      },
+      "hex": "11 02 00 00 02 00 fe ff 00 00 00 00 79 d4",
+      "decoded": {
+        "seq": 2,
+        "vx": 0.0,
+        "vy": 0.002,
+        "wz": -0.002,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      }
+    },
+    {
+      "label": "clamped to i16",
+      "kind": "command",
+      "reference": false,
+      "fields": {
+        "seq": 3,
+        "vx": 40.0,
+        "vy": -40.0,
+        "wz": 33.0,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      },
+      "hex": "11 03 ff 7f 00 80 ff 7f 00 00 00 00 94 11",
+      "decoded": {
+        "seq": 3,
+        "vx": 32.767,
+        "vy": -32.768,
+        "wz": 32.767,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      }
+    },
+    {
+      "label": "lie (request 255), stop",
+      "kind": "command",
+      "reference": false,
+      "fields": {
+        "seq": 255,
+        "vx": 0.0,
+        "vy": 0.0,
+        "wz": 0.0,
+        "posture": 2,
+        "posture_id": 255,
+        "stop": 1
+      },
+      "hex": "11 ff 00 00 00 00 00 00 02 ff 01 00 ed 18",
+      "decoded": {
+        "seq": 255,
+        "vx": 0.0,
+        "vy": 0.0,
+        "wz": 0.0,
+        "posture": 2,
+        "posture_id": 255,
+        "stop": 1
+      }
+    },
+    {
+      "label": "stand (request 0)",
+      "kind": "command",
+      "reference": false,
+      "fields": {
+        "seq": 128,
+        "vx": 0.0,
+        "vy": 0.0,
+        "wz": 0.0,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      },
+      "hex": "11 80 00 00 00 00 00 00 00 00 00 00 76 39",
+      "decoded": {
+        "seq": 128,
+        "vx": 0.0,
+        "vy": 0.0,
+        "wz": 0.0,
+        "posture": 0,
+        "posture_id": 0,
+        "stop": 0
+      }
+    },
+    {
+      "label": "state 0 (walking)",
+      "kind": "telemetry",
+      "reference": false,
+      "fields": {
+        "seq": 0,
+        "ack": 100,
+        "state": 0,
+        "posture_id": 0,
+        "flags": 0,
+        "battery": 7.0,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "vx": -0.0,
+        "wz": 0.0,
+        "falls": 0
+      },
+      "hex": "12 00 64 00 00 00 58 1b 00 00 00 00 00 00 00 00 00 00 08 73",
+      "decoded": {
+        "seq": 0,
+        "ack": 100,
+        "state": 0,
+        "posture_id": 0,
+        "flags": 0,
+        "battery": 7.0,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "vx": 0.0,
+        "wz": 0.0,
+        "falls": 0
+      }
+    },
+    {
+      "label": "state 1 (sitting down)",
+      "kind": "telemetry",
+      "reference": false,
+      "fields": {
+        "seq": 1,
+        "ack": 101,
+        "state": 1,
+        "posture_id": 1,
+        "flags": 0,
+        "battery": 7.1,
+        "roll": -1.25,
+        "pitch": 2.5,
+        "vx": -0.05,
+        "wz": 0.1,
+        "falls": 1
+      },
+      "hex": "12 01 65 01 01 00 bc 1b 83 ff fa 00 ce ff 64 00 01 00 df cb",
+      "decoded": {
+        "seq": 1,
+        "ack": 101,
+        "state": 1,
+        "posture_id": 1,
+        "flags": 0,
+        "battery": 7.1,
+        "roll": -1.25,
+        "pitch": 2.5,
+        "vx": -0.05,
+        "wz": 0.1,
+        "falls": 1
+      }
+    },
+    {
+      "label": "state 2 (sitting)",
+      "kind": "telemetry",
+      "reference": false,
+      "fields": {
+        "seq": 2,
+        "ack": 102,
+        "state": 2,
+        "posture_id": 2,
+        "flags": 0,
+        "battery": 7.2,
+        "roll": -2.5,
+        "pitch": 5.0,
+        "vx": -0.1,
+        "wz": 0.2,
+        "falls": 2
+      },
+      "hex": "12 02 66 02 02 00 20 1c 06 ff f4 01 9c ff c8 00 02 00 f5 d5",
+      "decoded": {
+        "seq": 2,
+        "ack": 102,
+        "state": 2,
+        "posture_id": 2,
+        "flags": 0,
+        "battery": 7.2,
+        "roll": -2.5,
+        "pitch": 5.0,
+        "vx": -0.1,
+        "wz": 0.2,
+        "falls": 2
+      }
+    },
+    {
+      "label": "state 3 (lying down)",
+      "kind": "telemetry",
+      "reference": false,
+      "fields": {
+        "seq": 3,
+        "ack": 103,
+        "state": 3,
+        "posture_id": 3,
+        "flags": 0,
+        "battery": 7.3,
+        "roll": -3.75,
+        "pitch": 7.5,
+        "vx": -0.15000000000000002,
+        "wz": 0.30000000000000004,
+        "falls": 3
+      },
+      "hex": "12 03 67 03 03 00 84 1c 89 fe ee 02 6a ff 2c 01 03 00 d0 0a",
+      "decoded": {
+        "seq": 3,
+        "ack": 103,
+        "state": 3,
+        "posture_id": 3,
+        "flags": 0,
+        "battery": 7.3,
+        "roll": -3.75,
+        "pitch": 7.5,
+        "vx": -0.15,
+        "wz": 0.3,
+        "falls": 3
+      }
+    },
+    {
+      "label": "state 4 (lying)",
+      "kind": "telemetry",
+      "reference": false,
+      "fields": {
+        "seq": 4,
+        "ack": 104,
+        "state": 4,
+        "posture_id": 4,
+        "flags": 0,
+        "battery": 7.4,
+        "roll": -5.0,
+        "pitch": 10.0,
+        "vx": -0.2,
+        "wz": 0.4,
+        "falls": 4
+      },
+      "hex": "12 04 68 04 04 00 e8 1c 0c fe e8 03 38 ff 90 01 04 00 27 6e",
+      "decoded": {
+        "seq": 4,
+        "ack": 104,
+        "state": 4,
+        "posture_id": 4,
+        "flags": 0,
+        "battery": 7.4,
+        "roll": -5.0,
+        "pitch": 10.0,
+        "vx": -0.2,
+        "wz": 0.4,
+        "falls": 4
+      }
+    },
+    {
+      "label": "state 5 (standing up)",
+      "kind": "telemetry",
+      "reference": false,
+      "fields": {
+        "seq": 5,
+        "ack": 105,
+        "state": 5,
+        "posture_id": 5,
+        "flags": 0,
+        "battery": 7.5,
+        "roll": -6.25,
+        "pitch": 12.5,
+        "vx": -0.25,
+        "wz": 0.5,
+        "falls": 5
+      },
+      "hex": "12 05 69 05 05 00 4c 1d 8f fd e2 04 06 ff f4 01 05 00 5a ed",
+      "decoded": {
+        "seq": 5,
+        "ack": 105,
+        "state": 5,
+        "posture_id": 5,
+        "flags": 0,
+        "battery": 7.5,
+        "roll": -6.25,
+        "pitch": 12.5,
+        "vx": -0.25,
+        "wz": 0.5,
+        "falls": 5
+      }
+    },
+    {
+      "label": "state 6 (getting up)",
+      "kind": "telemetry",
+      "reference": false,
+      "fields": {
+        "seq": 6,
+        "ack": 106,
+        "state": 6,
+        "posture_id": 6,
+        "flags": 0,
+        "battery": 7.6,
+        "roll": -7.5,
+        "pitch": 15.0,
+        "vx": -0.30000000000000004,
+        "wz": 0.6000000000000001,
+        "falls": 6
+      },
+      "hex": "12 06 6a 06 06 00 b0 1d 12 fd dc 05 d4 fe 58 02 06 00 0d d6",
+      "decoded": {
+        "seq": 6,
+        "ack": 106,
+        "state": 6,
+        "posture_id": 6,
+        "flags": 0,
+        "battery": 7.6,
+        "roll": -7.5,
+        "pitch": 15.0,
+        "vx": -0.3,
+        "wz": 0.6,
+        "falls": 6
+      }
+    },
+    {
+      "label": "all flags, battery clamped, falls 255",
+      "kind": "telemetry",
+      "reference": false,
+      "fields": {
+        "seq": 9,
+        "ack": 9,
+        "state": 6,
+        "posture_id": 200,
+        "flags": 15,
+        "battery": 70.0,
+        "roll": -180.0,
+        "pitch": 90.0,
+        "vx": 0.3,
+        "wz": -1.0,
+        "falls": 255
+      },
+      "hex": "12 09 09 06 c8 0f ff ff b0 b9 28 23 2c 01 18 fc ff 00 39 e1",
+      "decoded": {
+        "seq": 9,
+        "ack": 9,
+        "state": 6,
+        "posture_id": 200,
+        "flags": 15,
+        "battery": 65.535,
+        "roll": -180.0,
+        "pitch": 90.0,
+        "vx": 0.3,
+        "wz": -1.0,
+        "falls": 255
+      }
+    },
+    {
+      "label": "default telemetry",
+      "kind": "telemetry",
+      "reference": false,
+      "fields": {
+        "seq": 0,
+        "ack": 0,
+        "state": 0,
+        "posture_id": 0,
+        "flags": 0,
+        "battery": 8.4,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "vx": 0.0,
+        "wz": 0.0,
+        "falls": 0
+      },
+      "hex": "12 00 00 00 00 00 d0 20 00 00 00 00 00 00 00 00 00 00 dc ad",
+      "decoded": {
+        "seq": 0,
+        "ack": 0,
+        "state": 0,
+        "posture_id": 0,
+        "flags": 0,
+        "battery": 8.4,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "vx": 0.0,
+        "wz": 0.0,
+        "falls": 0
+      }
+    }
+  ]
+}
