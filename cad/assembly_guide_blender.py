@@ -1,9 +1,12 @@
 """Blender renders for the assembly guide (see cad/assembly_guide.py):
 
-    /Applications/Blender.app/Contents/MacOS/Blender -b -P cad/assembly_guide_blender.py [-- --only 3]
+    /Applications/Blender.app/Contents/MacOS/Blender -b -P cad/assembly_guide_blender.py [-- --only 3 | --map]
 
 Reads build/explode/explode.json (pieces) and build/guide/steps.json; writes build/guide/step_NN.jpg,
-thumb_<key>.png, final.jpg and arrows.json (each arrow's ends in normalised image coordinates).
+thumb_<key>.png, final.jpg, servo_map.jpg + servo_map_servos.png (the whole robot from behind, and its servos
+alone on a transparent layer),
+arrows.json (each arrow's ends in normalised image coordinates) and servos.json (where each servo lands in the
+step pictures and in the map, same coordinates).
 """
 
 import json
@@ -22,6 +25,7 @@ MM = 0.001
 RES = (1630, 1000)
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ONLY = int(argv[argv.index("--only") + 1]) if "--only" in argv else None
+MAP_ONLY = "--map" in argv          # only the servo ID map
 
 meta = {m["id"]: m for m in json.loads((EXP / "explode.json").read_text())}
 guide = json.loads((OUT / "steps.json").read_text())
@@ -163,11 +167,14 @@ def centre_of(ids, disp_of):
 
 
 arrows_path = OUT / "arrows.json"
-arrows = json.loads(arrows_path.read_text()) if (ONLY and arrows_path.exists()) else {}
+arrows = json.loads(arrows_path.read_text()) if ((ONLY or MAP_ONLY) and arrows_path.exists()) else {}
 arrows["_resolution"] = list(RES)
+servos_path = OUT / "servos.json"
+servo_px = json.loads(servos_path.read_text()) if ((ONLY or MAP_ONLY) and servos_path.exists()) else {}
+MAP_RES = (1376, 1600)
 
 for s in guide["steps"]:
-    if ONLY and s["n"] != ONLY:
+    if MAP_ONLY or (ONLY and s["n"] != ONLY):
         continue
     for ob in objs.values():
         ob.hide_render = True
@@ -191,9 +198,33 @@ for s in guide["steps"]:
         arr.append((a, b))
     aim_and_fit(s["view"], targets, RES, 1.12)
     arrows[str(s["n"])] = [{"from": project(a), "to": project(b)} for a, b in arr]
+    # where the servos of this step are drawn (for the ID callouts)
+    servo_px[str(s["n"])] = {pid: project(objs[pid].location) for pid in s.get("tag", []) if pid in s["show"]}
     render(OUT / f"step_{s['n']:02d}.jpg", "JPEG")
 
-if not ONLY:
+if (MAP_ONLY or not ONLY) and "servo_map" in guide:
+    # the servo ID map: whole robot at q = 0 from behind, every printed part plain white; then the servos alone on
+    # a transparent layer with the same camera, which the PDF stacks on top (an X-ray: servos inside housings show)
+    sm = guide["servo_map"]
+    white = material((0.97, 0.97, 0.97), 1.0, False)
+    swapped = {}
+    for pid, ob in objs.items():
+        ob.hide_render = pid in sm["hide"]
+        place(pid, (0, 0, 0))
+        if "_servo_" not in pid:
+            swapped[pid] = ob.data.materials[0]
+            ob.data.materials[0] = white
+    aim_and_fit(sm["view"], [], MAP_RES, 1.10)
+    servo_px["map"] = {pid: project(objs[pid].location) for pid in sm["servos"]}
+    servo_px["map_resolution"] = list(MAP_RES)
+    render(OUT / "servo_map.jpg", "JPEG")
+    for pid, ob in objs.items():
+        ob.hide_render = pid not in sm["servos"]
+    render(OUT / "servo_map_servos.png", "PNG")
+    for pid, m in swapped.items():
+        objs[pid].data.materials[0] = m
+
+if not ONLY and not MAP_ONLY:
     # finished robot
     for pid in objs:
         objs[pid].hide_render = False
@@ -210,4 +241,5 @@ if not ONLY:
         render(OUT / f"thumb_{key}.png", "PNG")
 
 arrows_path.write_text(json.dumps(arrows, indent=1))
+servos_path.write_text(json.dumps(servo_px, indent=1))
 print("ok", OUT)

@@ -38,7 +38,8 @@ ganha o seu, **ligando um servo de cada vez** na placa:
 |---|---|---|---|---|---|
 | **Perna direita** | **yaw 11** | **roll 12** | **pitch 13** | **joelho 14** | **tornozelo 15** |
 
-Cole uma etiqueta em cada servo na hora. 🤖 O console da medula troca o ID (`busca`, depois `id 1 4`, e `busca`
+Cole uma etiqueta em cada servo na hora (etiquetas para recortar e o mapa de onde vai cada um: páginas 4–6 do
+[Cogu_montagem.pdf](Cogu_montagem.pdf)). 🤖 O console da medula troca o ID (`busca`, depois `id 1 4`, e `busca`
 de novo), assim não é preciso gravar o firmware da Waveshare só para isso. Os servos só têm força com a bateria no
 plugue DC: o USB alimenta só o ESP32. (O caminho deles também funciona: gravar o firmware ST, entrar
 na rede `ESP32_DEV`, senha `12345678`, abrir `192.168.4.1` e usar "Set New ID".)
@@ -87,7 +88,9 @@ Com essa junta montada, ligue o servo e mova pelo console por todo o curso.
 ## Fase 2: pernas (uma de cada vez)
 
 Guia visual, etapa por etapa (fases 1–3): [Cogu_montagem.pdf](Cogu_montagem.pdf), gerado do CAD por
-`cad/assembly_guide.py`.
+`cad/assembly_guide.py`. As páginas 4–6 são o **mapa dos servos**: o robô visto de trás com o ID de cada servo,
+a cadeia de cada perna (em que peça fica o corpo do servo e que peça o horn gira, com os nomes dos .stl) e a tabela
+com as etiquetas para recortar. Cada etapa que mexe num servo mostra o ID dele num selo laranja.
 
 Ordem: **pé → tornozelo → canela → joelho → coxa → pitch → roll → yaw**. Cada servo entra **no centro (2048)**, com a
 junta na posição zero do modelo (perna reta, pé paralelo ao chão).
@@ -106,6 +109,8 @@ responde ao seu ID.
 Pelve com os dois yaw → pernas nos yaw → bateria no tambor (velcro, plugues pela fenda) → tambor parafusado na
 pelve (M3 × 8) → IMU na plaquinha (fita dupla face de espuma, setas anotadas) → placa Waveshare nos postes do berço
 → berço no tambor → celular → bolha.
+- Yaw: servo **1** à esquerda e **11** à direita (a esquerda do robô, visto de trás), corpo em cima da pelve e horn
+  para baixo; ver o mapa dos servos (páginas 4–6 do [Cogu_montagem.pdf](Cogu_montagem.pdf)).
 - A chave liga/desliga ainda não tem lugar no tambor. No primeiro protótipo ela fica solta no chicote; para furar a
   frente do tambor, preciso do diâmetro do corpo da KCD1 e da profundidade dela.
 
